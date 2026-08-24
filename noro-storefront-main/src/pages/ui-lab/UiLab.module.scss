@@ -1,0 +1,490 @@
+.uiLab {
+	background-color: var(--nn-surface-elevated);
+	min-height: 100vh;
+	font-family: var(--nn-font-body);
+	color: var(--nn-text-primary);
+}
+
+.labNav {
+	background: var(--nn-surface-dark);
+	color: var(--nn-text-inverse);
+	padding: var(--nn-space-4) var(--nn-gutter-desktop);
+	position: sticky;
+	top: 0;
+	z-index: 100;
+	border-bottom: 1px solid var(--nn-border-dark);
+}
+
+.labNavHeader {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: var(--nn-space-3);
+}
+
+.labBrandGroup {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.labLogo {
+	font-family: var(--nn-font-display);
+	font-size: 1.25rem;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	color: #ffffff;
+}
+
+.labBadge {
+	padding: 3px 8px;
+	border-radius: var(--nn-radius-full);
+	background: rgba(255, 255, 255, 0.12);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.8);
+}
+
+.labStoreLink {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: rgba(255, 255, 255, 0.7);
+	text-decoration: none;
+	transition: color 0.15s;
+
+	&:hover {
+		color: #ffffff;
+	}
+}
+
+.labTabs {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	padding-bottom: 2px;
+}
+
+.tabBtn {
+	background: transparent;
+	border: 1px solid transparent;
+	color: rgba(255, 255, 255, 0.65);
+	padding: 8px 16px;
+	border-radius: var(--nn-radius-full);
+	font-family: var(--nn-font-body);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: all 0.15s ease;
+
+	&:hover {
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	&.activeTab {
+		background: #ffffff;
+		color: #0f1115;
+		font-weight: 700;
+	}
+}
+
+.labContent {
+	max-width: var(--nn-content-width-wide);
+	margin: 0 auto;
+	padding: var(--nn-space-8) var(--nn-gutter-desktop) var(--nn-space-16);
+}
+
+.tabSection {
+	display: flex;
+	flex-direction: column;
+	gap: var(--nn-space-10);
+}
+
+.sectionHeader {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 24px;
+	padding-bottom: var(--nn-space-6);
+	border-bottom: 1px solid var(--nn-border);
+}
+
+.eyebrow {
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--nn-brand-primary);
+	display: block;
+	margin-bottom: 6px;
+}
+
+.sectionTitle {
+	font-family: var(--nn-font-display);
+	font-size: 2.25rem;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	color: var(--nn-text-primary);
+	margin: 0;
+	line-height: 1.1;
+}
+
+.sectionSub {
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	color: var(--nn-text-secondary);
+	max-width: 480px;
+	margin: 0;
+
+	code {
+		background: rgba(0, 0, 0, 0.06);
+		padding: 2px 6px;
+		border-radius: 4px;
+		font-size: 0.85em;
+	}
+}
+
+.block {
+	display: flex;
+	flex-direction: column;
+	gap: var(--nn-space-4);
+	background: #ffffff;
+	padding: var(--nn-space-8);
+	border-radius: var(--nn-radius-xl);
+	border: 1px solid var(--nn-border);
+	box-shadow: var(--nn-shadow-sm);
+
+	h3 {
+		font-family: var(--nn-font-display);
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--nn-text-primary);
+		margin: 0;
+	}
+}
+
+.blockHeader {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding-bottom: var(--nn-space-2);
+	border-bottom: 1px solid var(--nn-border-subtle);
+}
+
+.blockTag {
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--nn-text-muted);
+	background: var(--nn-surface-muted);
+	padding: 4px 10px;
+	border-radius: var(--nn-radius-full);
+}
+
+.productGrid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 24px;
+	margin-top: var(--nn-space-2);
+}
+
+.featuredGrid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 32px;
+	margin-top: var(--nn-space-2);
+}
+
+.featuredItem {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.subLabel {
+	font-size: 0.8125rem;
+	font-weight: 700;
+	color: var(--nn-text-secondary);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.compactGrid {
+	display: flex;
+	gap: 20px;
+	overflow-x: auto;
+	padding-bottom: 12px;
+}
+
+/* Foundations Tab */
+.colorGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 16px;
+	margin-top: 12px;
+}
+
+.colorCard {
+	height: 110px;
+	padding: 16px;
+	border-radius: var(--nn-radius-md);
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	font-size: 0.875rem;
+
+	strong {
+		font-weight: 700;
+		font-size: 0.9375rem;
+	}
+
+	span {
+		font-size: 0.75rem;
+		opacity: 0.8;
+		font-family: monospace;
+		margin-top: 2px;
+	}
+}
+
+.typeStack {
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+	margin-top: 12px;
+}
+
+.typeItem {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid var(--nn-border-subtle);
+}
+
+.typeMeta {
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: var(--nn-brand-primary);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.typeDisplayXl {
+	font-family: var(--nn-font-display);
+	font-size: 4rem;
+	font-weight: 800;
+	letter-spacing: -0.04em;
+	line-height: 1.05;
+	margin: 0;
+}
+
+.typeDisplayL {
+	font-family: var(--nn-font-display);
+	font-size: 3rem;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+	margin: 0;
+}
+
+.typeH1 {
+	font-family: var(--nn-font-display);
+	font-size: 2.25rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+	margin: 0;
+}
+
+.typeH2 {
+	font-family: var(--nn-font-display);
+	font-size: 1.75rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.25;
+	margin: 0;
+}
+
+.typeLead {
+	font-size: 1.25rem;
+	line-height: 1.5;
+	color: var(--nn-text-secondary);
+	margin: 0;
+}
+
+.typeBody {
+	font-size: 1rem;
+	line-height: 1.6;
+	color: var(--nn-text-secondary);
+	margin: 0;
+}
+
+.btnRow {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+/* Routines Tab */
+.routineBanner {
+	background: var(--nn-surface-dark);
+	color: #ffffff;
+	border-radius: var(--nn-radius-2xl);
+	padding: var(--nn-space-12) var(--nn-space-10);
+	position: relative;
+	overflow: hidden;
+}
+
+.routineContent {
+	max-width: 640px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.routinePill {
+	display: inline-block;
+	padding: 4px 12px;
+	border-radius: var(--nn-radius-full);
+	background: rgba(255, 255, 255, 0.15);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	width: fit-content;
+}
+
+.routineTitle {
+	font-family: var(--nn-font-display);
+	font-size: 2.5rem;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+	margin: 0;
+}
+
+.routineDesc {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	color: rgba(255, 255, 255, 0.8);
+	margin: 0;
+}
+
+.routineProducts {
+	display: flex;
+	gap: 16px;
+	margin: 8px 0;
+}
+
+.routineMiniCard {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: rgba(255, 255, 255, 0.08);
+	padding: 8px 14px 8px 8px;
+	border-radius: var(--nn-radius-md);
+
+	img {
+		width: 48px;
+		height: 48px;
+		border-radius: var(--nn-radius-sm);
+		object-fit: cover;
+	}
+
+	div {
+		display: flex;
+		flex-direction: column;
+
+		strong {
+			font-size: 0.875rem;
+		}
+
+		span {
+			font-size: 0.75rem;
+			color: rgba(255, 255, 255, 0.7);
+		}
+	}
+}
+
+.routineCta {
+	font-weight: 700;
+	color: #ffffff;
+	text-decoration: underline;
+	margin-top: 8px;
+	font-size: 0.9375rem;
+
+	&:hover {
+		color: rgba(255, 255, 255, 0.85);
+	}
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+	.productGrid {
+		grid-template-columns: repeat(2, 1fr);
+		gap: 16px;
+	}
+
+	.featuredGrid {
+		grid-template-columns: 1fr;
+	}
+
+	.typeDisplayXl {
+		font-size: 2.75rem;
+	}
+
+	.typeDisplayL {
+		font-size: 2.25rem;
+	}
+}
+
+@media (max-width: 640px) {
+	.labNav {
+		padding: 12px 16px;
+	}
+
+	.labContent {
+		padding: 20px 16px 40px;
+	}
+
+	.sectionHeader {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	.sectionTitle {
+		font-size: 1.75rem;
+	}
+
+	.block {
+		padding: 16px;
+		border-radius: var(--nn-radius-lg);
+	}
+
+	.productGrid {
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+	}
+
+	.typeDisplayXl {
+		font-size: 2rem;
+	}
+
+	.routineBanner {
+		padding: 24px 16px;
+	}
+
+	.routineTitle {
+		font-size: 1.75rem;
+	}
+
+	.routineProducts {
+		flex-direction: column;
+	}
+}

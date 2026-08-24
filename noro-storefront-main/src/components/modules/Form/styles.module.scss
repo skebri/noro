@@ -1,0 +1,523 @@
+@use 'src/styles/media' as query;
+
+.form {
+	padding: 0 0 1.5rem 0;
+	// Ista svetlo plava kao Prednosti (pre) i FAQ (posle) — kontinuiran tok
+	background-color: #f0f7fc;
+
+	h1 {
+		font-size: 1.4rem;
+	}
+
+	.wrapper {
+		max-width: 1024px;
+		display: grid;
+		gap: 1rem;
+		margin: 0 auto;
+
+		grid-template-columns: 0.5fr 1fr 0.5fr;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			grid-template-columns: 1fr;
+		}
+
+		// 2 kolone forme (BUILD runda): na ≥901px kartica se širi na ceo wrapper
+		// (prazne .price/.image kolone se gase), unutra levo ponuda / desno podaci
+		@media (min-width: 901px) {
+			display: block;
+		}
+
+		.container {
+			padding: 1rem 0.85rem;
+			margin: 0rem 0.6rem;
+			border: 1px solid #d1d5db;
+			z-index: 1;
+			border-radius: 1rem;
+			background-color: var(--background);
+
+			@media (min-width: 901px) {
+				margin: 0 auto;
+				padding: 1.5rem 1.6rem;
+			}
+
+			>h1 {
+				text-transform: uppercase;
+				text-align: center;
+				margin-bottom: 1rem;
+			}
+
+			form {
+				display: grid;
+				gap: 1rem;
+
+				// Mobilni/tablet: wrapperi kolona su display:contents → deca su
+				// direktni grid itemi forme, redosled i razmaci IDENTIČNI kao pre
+				.colOffer,
+				.colDetails {
+					display: contents;
+				}
+
+				// Desktop (≥901px): dve kolone, vrhovi poravnati
+				@media (min-width: 901px) {
+					grid-template-columns: 1fr 1fr;
+					column-gap: 2.4rem;
+					align-items: start;
+
+					.colOffer,
+					.colDetails {
+						display: grid;
+						gap: 1rem;
+						align-content: start;
+						min-width: 0;
+					}
+				}
+
+				.submitWrap {
+					display: grid;
+
+					button {
+						margin: 0 auto;
+						// "ZAVRŠI PORUDŽBINU" ostaje puna brend ljubičasta (izuzetak od gradijenta)
+						background: #7f3f98;
+
+						&:hover {
+							filter: none;
+							background: #8f4baa;
+						}
+
+						&:active {
+							filter: none;
+							background: #6d3583;
+						}
+					}
+				}
+
+				// Ponuda na vrhu forme: naslov + tieri (anchor za sticky/mini blok)
+				.options {
+					scroll-margin-top: 84px;
+
+					&>h2 {
+						text-align: center;
+						font-size: 1.4rem;
+						font-weight: 800;
+						color: #0d2956;
+						text-transform: uppercase;
+						margin: 0;
+					}
+				}
+
+				.upsell {
+					display: flex;
+					border: 4px solid #4FB335;
+					border-radius: 0.5rem;
+					position: relative;
+					padding: 1rem;
+					cursor: pointer;
+					margin-top: 1rem;
+
+					&:hover {
+						box-shadow: 0 0 0 1px #4FB335;
+						
+					}
+
+					>label {
+						display: flex;
+						align-items: center;
+						gap: 1rem;
+						position: relative;
+						width: 100%;
+
+
+						>span {
+							position: absolute;
+							top: -1.4rem;
+							left: -0.25rem;
+							font-size: 12.5px;
+							background-color: var(--background);
+							color: var(--text-secondary);
+							font-weight: 500;
+							padding: 0 0.25rem;
+
+						}
+
+						.product {
+							color: var(--text-secondary);
+							font-size: 14px;
+
+							>span {
+								font-weight: 600;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		.price {
+			margin: auto 0;
+			text-transform: uppercase;
+
+			@include query.media('screen', '<breakpoint-lg-tablet') {
+				overflow: hidden;
+			}
+
+			.pointer_big {
+				width: 100%;
+				height: 80px;
+				position: relative;
+				background: var(--primary);
+				padding: 1.5rem 0 1.5rem 3rem;
+				font-weight: 700;
+				color: white;
+				font-size: 2rem;
+				margin-left: 1.5rem;
+
+				@include query.media('screen', '<breakpoint-lg-tablet') {
+					margin-left: 0;
+				}
+
+				&:after {
+					content: '';
+					position: absolute;
+					left: 0;
+					bottom: 0;
+					width: 0;
+					height: 0;
+					border-left: 40px solid white;
+					border-top: 40px solid transparent;
+					border-bottom: 40px solid transparent;
+				}
+
+				&:before {
+					content: '';
+					position: absolute;
+					right: -40px;
+					bottom: 0;
+					width: 0;
+					height: 0;
+					border-left: 40px solid var(--primary);
+					border-top: 40px solid transparent;
+					border-bottom: 40px solid transparent;
+				}
+			}
+
+			.discount {
+				// color: var(--primary);;
+				font-size: 1.25rem;
+				text-align: center;
+				margin-top: 1rem;
+				font-weight: 700;
+			}
+
+			.pointer_small {
+				width: 100%;
+				height: 40px;
+				position: relative;
+				background: var(--primary);
+				font-weight: 700;
+				color: white;
+				font-size: 1rem;
+				padding: 0.75rem 0 0.75rem 2rem;
+				margin-left: 1.6rem;
+				margin-top: 1rem;
+
+				@include query.media('screen', '<breakpoint-lg-tablet') {
+					margin-left: 0;
+				}
+
+				&:after {
+					content: '';
+					position: absolute;
+					left: 0;
+					bottom: 0;
+					width: 0;
+					height: 0;
+					border-left: 20px solid white;
+					border-top: 20px solid transparent;
+					border-bottom: 20px solid transparent;
+				}
+
+				&:before {
+					content: '';
+					position: absolute;
+					right: -20px;
+					bottom: 0;
+					width: 0;
+					height: 0;
+					border-left: 20px solid var(--primary);
+					border-top: 20px solid transparent;
+					border-bottom: 20px solid transparent;
+				}
+			}
+		}
+
+		.image {
+			margin: auto 0;
+			text-align: center;
+			display: grid;
+			justify-content: center;
+
+			.timer {
+				margin-top: 1rem;
+				font-size: 1.25rem;
+			}
+
+			img {
+				margin: auto 0;
+			}
+		}
+
+		// Zona odluke: JEDAN total red sa dostavom + PDV mikrored
+		.totalZone {
+			text-align: center;
+			margin-top: 0.25rem;
+
+			.totalRow {
+				margin: 0;
+				font-size: 1.15rem;
+				font-weight: 500;
+				color: #0d2956;
+
+				strong {
+					font-weight: 800;
+				}
+			}
+
+			.totalMicro {
+				margin: 0.3rem 0 0;
+				font-size: 0.8rem;
+				font-weight: 600;
+				color: rgba(13, 41, 86, 0.62);
+			}
+		}
+	}
+}
+
+// Rating red između tiera i podataka za isporuku (sitno, centrirano)
+.ratingRow {
+	text-align: center;
+	font-size: 0.85rem;
+	font-weight: 700;
+	color: rgba(13, 41, 86, 0.75);
+	margin-top: -0.35rem;
+}
+
+.ratingStar {
+	color: #ffb300;
+}
+
+// "PODACI ZA ISPORUKU" naslov unutar forme (posle ponude i rating reda) —
+// sada h2 (SEO: jedan h1 po stranici); stil IDENTIČAN naslovu leve kolone
+// "Izaberi ponudu:" (.options > h2): ista boja/veličina/weight/uppercase/margin,
+// da dve kolone imaju vizuelno jednake naslove.
+.deliveryTitle {
+	text-align: center;
+	margin: 0;
+	font-size: 1.4rem;
+	font-weight: 800;
+	color: #0d2956;
+	text-transform: uppercase;
+}
+
+// (refundNote uklonjen — BUILD 2, stavka 4: red o povraćaju izbačen iz forme)
+
+// Info čipovi iznad forme (bele pilule sa ikonicom — bez teške kutije)
+.infoChips {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.7rem;
+	margin: 0 auto 2rem;
+	padding: 0 1rem;
+}
+
+.infoChip {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	background: #ffffff;
+	border: 1px solid rgba(13, 41, 86, 0.1);
+	border-radius: 999px;
+	padding: 0.55rem 1.15rem;
+	box-shadow: 0 6px 16px rgba(2, 42, 74, 0.08);
+
+	img {
+		border-radius: 50%;
+		display: block;
+	}
+
+	span {
+		color: #0d2956;
+		font-size: 0.9rem;
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
+	@media (max-width: 700px) {
+		padding: 0.45rem 0.9rem;
+
+		span {
+			font-size: 0.8rem;
+		}
+	}
+}
+
+.couponSection {
+	margin-top: 0.25rem;
+
+	// Tekst-link koji otvara kupon polje (sklopljeno podrazumevano)
+	.couponToggle {
+		display: block;
+		margin: 0 auto;
+		background: none;
+		border: none;
+		padding: 0.15rem 0.5rem;
+		font-size: 0.88rem;
+		font-weight: 600;
+		color: rgba(13, 41, 86, 0.72);
+		text-decoration: underline;
+		cursor: pointer;
+
+		&:hover {
+			color: #7f3f98;
+		}
+	}
+
+	.couponError {
+		margin: 0.5rem 0 0;
+		text-align: center;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: #dc2626;
+	}
+
+	.couponInput {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		background-color: #f8f9fa;
+		border: 1px solid #e9ecef;
+		border-radius: 0.5rem;
+		padding: 0.5rem;
+
+		.couponField {
+			flex: 1;
+			padding: 0.75rem;
+			border: 1px solid #ced4da;
+			border-radius: 0.375rem;
+			font-size: 0.875rem;
+			background-color: white;
+			color: #495057;
+
+			&::placeholder {
+				color: #6c757d;
+			}
+
+			&:focus {
+				outline: none;
+				border-color: #4ca237;
+				box-shadow: 0 0 0 2px rgba(76, 162, 55, 0.2);
+			}
+		}
+
+		.couponButton {
+			padding: 0.75rem 1.5rem;
+			background-color: #4ca237;
+			color: white;
+			border: none;
+			border-radius: 0.375rem;
+			font-weight: 600;
+			font-size: 0.875rem;
+			cursor: pointer;
+			transition: background-color 0.2s;
+
+			&:hover {
+				background-color: #3d8b2e;
+			}
+
+			&:active {
+				background-color: #2d6a1f;
+			}
+		}
+	}
+
+	.couponApplied {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: 0.75rem;
+		padding: 0.7rem;
+		background-color: #d4edda;
+		border: 1px solid #c3e6cb;
+		border-radius: 0.375rem;
+		color: #155724;
+
+		.couponMessage {
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+			flex: 1;
+			margin-right: 1rem;
+
+			span {
+				line-height: 2;
+				font-size: 0.8rem;
+
+				@include query.media('screen', '<breakpoint-lg-tablet') {
+					font-size: 0.7rem;
+				}
+			}
+		}
+
+		.removeCoupon {
+			padding: 0.25rem 0.75rem;
+			background-color: #dc3545;
+			color: white;
+			border: none;
+			border-radius: 0.25rem;
+			font-size: 0.75rem;
+			cursor: pointer;
+			transition: background-color 0.2s;
+			white-space: nowrap;
+
+			&:hover {
+				background-color: #c82333;
+			}
+		}
+	}
+}
+// (codNote uklonjen — BUILD 2, stavka 4: COD mikrocopy izbačen iz forme)
+
+// Ikonice poverenja ispod dugmeta za poručivanje (Grüns-stil outline krugovi)
+.formBadges {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.75rem;
+	margin-top: 0.35rem;
+}
+
+.formBadge {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.45rem;
+	text-align: center;
+	font-size: 0.76rem;
+	font-weight: 600;
+	color: #0d2956;
+	line-height: 1.25;
+}
+
+.formBadgeIcon {
+	width: 46px;
+	height: 46px;
+	border-radius: 50%;
+	background: rgba(127, 63, 152, 0.1);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	svg {
+		display: block;
+	}
+}

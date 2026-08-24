@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+# The Next.js application lives in a subdirectory of the repository.
+defaults:
+  run:
+    working-directory: noro-storefront-main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Placeholder values so env validation passes in CI. Real values are only
+  # needed for jobs that talk to a live CRM, which none of these do.
+  CRM_API_URL: http://localhost:3001/api
+  NEXT_PUBLIC_CRM_API_URL: http://localhost:3001/api
+
+jobs:
+  typecheck:
+    name: Types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: noro-storefront-main/.nvmrc
+          cache: npm
+          cache-dependency-path: noro-storefront-main/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: noro-storefront-main/.nvmrc
+          cache: npm
+          cache-dependency-path: noro-storefront-main/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+
+  test:
+    name: Unit and integration tests
+    runs-on: ubuntu-latest
+    # No Postgres service container. Database tests run Postgres in-process through
+    # PGlite (see tests/support/database.ts), which keeps CI to one moving part and
+    # means a developer can run the same tests with nothing installed.
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: noro-storefront-main/.nvmrc
+          cache: npm
+          cache-dependency-path: noro-storefront-main/package-lock.json
+      - run: npm ci
+      - run: npm run test:run
+
+  migrations:
+    name: Migrations match the schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: noro-storefront-main/.nvmrc
+          cache: npm
+          cache-dependency-path: noro-storefront-main/package-lock.json
+      - run: npm ci
+      # Regenerate from the schema. If the committed migrations already describe it,
+      # nothing is written. `< /dev/null` so that a prompt drizzle-kit cannot resolve
+      # on its own fails immediately instead of hanging until the job times out.
+      - run: npm run db:generate -- --name=drift_check < /dev/null
+      - name: Fail if the schema has changes with no committed migration
+        run: |
+          if [ -n "$(git status --porcelain drizzle)" ]; then
+            echo "::error::The Drizzle schema changed without a generated migration."
+            echo "Run: npm run db:generate -- --name=describe_the_change"
+            git status --porcelain drizzle
+            exit 1
+          fi
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: noro-storefront-main/.nvmrc
+          cache: npm
+          cache-dependency-path: noro-storefront-main/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  e2e:
+    name: Routes and redirects
+    runs-on: ubuntu-latest
+    # The job that answers "does every URL that worked before still work". It runs a
+    # production build against a stub CRM (tests/e2e/support/crm-stub.mjs) and asserts
+    # status codes, so a soft 404 or a lost redirect fails the pipeline rather than
+    # showing up in Search Console a week after deploy.
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: noro-storefront-main/.nvmrc
+          cache: npm
+          cache-dependency-path: noro-storefront-main/package-lock.json
+      - run: npm ci
+      - run: npm run test:e2e:install
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        # Traces are only written for failures, and they are the difference between
+        # "a route test failed on CI" and knowing which request returned what.
+        if: failure()
+        with:
+          name: playwright-traces
+          path: noro-storefront-main/test-results/
+          retention-days: 7
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: noro-storefront-main/.nvmrc
+          cache: npm
+          cache-dependency-path: noro-storefront-main/package-lock.json
+      - run: npm ci
+      # Advisory only: a new upstream advisory should not block an unrelated PR.
+      - run: npm audit --audit-level=high || true

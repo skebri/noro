@@ -1,0 +1,130 @@
+@use 'src/styles/media' as query;
+@use 'src/styles/variables' as vars;
+
+// Prednosti: centriran veliki naslov, slika u zaobljenoj kartici + check-lista,
+// zaključak i CTA — usklađeno sa ostatkom LP-a.
+$navy: #0d2956;
+
+.conseq {
+	padding: 3.6rem vars.$container-padding 3.4rem;
+	background-color: #f0f7fc;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		padding: 2.6rem vars.$container-padding 2.4rem;
+	}
+
+	.wrapper {
+		max-width: 1080px;
+		margin: 0 auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+
+	h2 {
+		color: $navy;
+		font-weight: 800;
+		font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+		line-height: 1.15;
+		letter-spacing: -0.6px;
+		margin: 0 0 2.2rem;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			margin-bottom: 1.5rem;
+		}
+	}
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: 1fr 1.05fr;
+	gap: 3rem;
+	align-items: center;
+	width: 100%;
+	max-width: 940px;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		grid-template-columns: 1fr;
+		gap: 1.6rem;
+	}
+}
+
+.imgCard {
+	border-radius: 26px;
+	overflow: hidden;
+	box-shadow: 0 18px 40px rgba(2, 42, 74, 0.14);
+	max-width: 420px;
+	justify-self: end;
+	background: #ffffff;
+
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+		object-fit: cover;
+	}
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		border-radius: 18px;
+		max-width: 360px;
+		justify-self: center;
+	}
+}
+
+// Naslov iznad WHOOP pre/posle slike ("Izmereno, ne obećano…")
+.imgCaption {
+	margin: 0;
+	padding: 0.8rem 1rem 0.7rem;
+	background: #ffffff;
+	color: $navy;
+	font-size: 0.92rem;
+	font-weight: 800;
+	line-height: 1.35;
+	text-align: center;
+}
+
+.list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: grid;
+	gap: 0.85rem;
+	text-align: left;
+
+	li {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+
+		svg {
+			flex-shrink: 0;
+		}
+
+		span {
+			color: $navy;
+			font-size: 1.08rem;
+			font-weight: 700;
+			line-height: 1.35;
+		}
+	}
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		gap: 0.7rem;
+
+		li span {
+			font-size: 1rem;
+		}
+	}
+}
+
+.conclusion {
+	color: $navy;
+	font-size: clamp(1.2rem, 2vw, 1.5rem);
+	font-weight: 800;
+	margin: 2.4rem 0 1.3rem;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		margin: 1.8rem 0 1.1rem;
+	}
+}

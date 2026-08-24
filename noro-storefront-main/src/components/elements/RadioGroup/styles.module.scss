@@ -1,0 +1,332 @@
+@use 'src/styles/media' as query;
+
+// Tier kartice: jedan okvir po kartici, badge-identitet gore, naslov
+// "X PAKOVANJA" (v2, 2026-07-12), ušteda kao pilula u ceni zoni (brend
+// ljubičasta, desno kod cene — pozicija kao na starom LP-u).
+
+.label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	z-index: 1;
+
+	img {
+		margin-left: -0.5rem;
+		margin-right: 0.5rem;
+	}
+}
+
+.label > span {
+	margin-left: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+	flex-shrink: 0;
+}
+
+.price {
+	font-size: 15px;
+	font-weight: bold;
+	color: var(--primary);
+	text-shadow:
+		0 0 5px rgba(0, 98, 154, 0.3),
+		0 0 10px rgba(0, 98, 154, 0.2),
+		0 0 15px rgba(0, 98, 154, 0.1);
+	animation: priceGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes priceGlow {
+	0% {
+		text-shadow:
+			0 0 5px rgba(0, 98, 154, 0.3),
+			0 0 10px rgba(0, 98, 154, 0.2),
+			0 0 15px rgba(0, 98, 154, 0.1);
+	}
+	100% {
+		text-shadow:
+			0 0 8px rgba(0, 98, 154, 0.5),
+			0 0 15px rgba(0, 98, 154, 0.3),
+			0 0 20px rgba(0, 98, 154, 0.2);
+	}
+}
+
+// Precrtana anchor cena — 13.5px (čitljivo), odmah iznad aktuelne cene
+.salePrice {
+	font-size: 13.5px;
+	color: #aaa;
+	position: relative;
+	text-decoration: none;
+
+	&::after {
+		content: '';
+		position: absolute;
+		left: -2px;
+		right: -2px;
+		top: 50%;
+		height: 2px;
+		background: linear-gradient(135deg, #e30613 0%, #ff4757 100%);
+		transform: translateY(-50%) rotate(-8deg);
+		transform-origin: center;
+		animation: strikeThrough 0.6s ease-out forwards;
+		box-shadow: 0 0 4px rgba(227, 6, 19, 0.4);
+	}
+}
+
+@keyframes strikeThrough {
+	0% {
+		width: 0;
+		left: 50%;
+		right: 50%;
+		opacity: 0;
+	}
+	50% {
+		opacity: 1;
+	}
+	100% {
+		width: calc(100% + 4px);
+		left: -2px;
+		right: -2px;
+		opacity: 1;
+	}
+}
+
+.RadioGroupRoot {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	margin-top: 0.5rem;
+	width: 100%;
+}
+
+// Kolona sa nazivom tiera + cena po noći + red dostave
+.tierInfo {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.3rem;
+}
+
+.discountLabel {
+	background-color: #2C5F96;
+	color: white;
+	border-radius: 4px;
+	font-size: 13px;
+	display: inline-block;
+	padding: 3px 7px;
+	text-align: center;
+	box-sizing: border-box;
+}
+
+.discountLabel2 {
+	display: inline-block;
+	font-size: 13px;
+	text-align: center;
+}
+
+.naslov {
+	display: inline-block;
+	text-align: left;
+	box-sizing: border-box;
+	font-size: 15.5px;
+	font-weight: 700;
+}
+
+
+// Badge-identitet na vrhu kartice (jedan bedž po kartici, brend ljubičasta)
+.tierBadge {
+	position: absolute;
+	top: -11px;
+	left: 50%;
+	transform: translateX(-50%);
+	background: #7f3f98;
+	color: #fff;
+	font-size: 11.5px;
+	font-weight: 800;
+	letter-spacing: 0.6px;
+	padding: 3px 12px;
+	border-radius: 999px;
+	white-space: nowrap;
+	z-index: 2;
+	pointer-events: none;
+	box-shadow: 0 2px 6px rgba(127, 63, 152, 0.3);
+}
+
+// UŠTEDI bedž u ceni zoni kartice (gore-desno, iznad precrtane cene) — brend
+// ljubičasta pilula, kao pozicija na starom LP-u (tamo crvena, ovde brend boja).
+// `.item .saveBadge` da nadjača `.item span {font-weight: 700}`.
+.item .saveBadge {
+	background: rgba(127, 63, 152, 0.12);
+	color: #7f3f98;
+	font-size: 10.5px;
+	font-weight: 800;
+	letter-spacing: 0.3px;
+	border-radius: 999px;
+	padding: 2px 8px;
+	white-space: nowrap;
+	margin-bottom: 2px;
+}
+
+// Vrednost poklona na tieru 3
+.giftsNote {
+	z-index: 1;
+	pointer-events: none;
+	margin-top: 0.5rem;
+	font-size: 12.5px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: #0d2956;
+	text-align: center;
+}
+
+.item {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	font-size: 14px;
+	position: relative;
+	margin-top: 0.75rem;
+	padding: 1.25rem 1.2rem 1rem;
+
+	b,
+	span {
+		font-weight: 700;
+	}
+
+	transition: background 0.2s, border-color 0.2s;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		padding: 1.15rem 1rem 0.9rem;
+	}
+}
+
+// Highlight the card background and border if its radio is checked
+.item:has(.RadioGroupItem[data-state='checked']) {
+	background: #eaf3fa;
+	border-color: #2C5F96;
+}
+
+// Change discount label color if checked
+.item:has(.RadioGroupItem[data-state='checked']) .discountLabel {
+	background: #2C5F96;
+	color: #ffffff;
+}
+
+// Poklon kartica na tieru 3 (redizajn 2026-07-12): bela podloga, JEDAN mirni
+// okvir (kartica tiera već ima svoj), BESPLATNO header, 2 poklona kao
+// thumbnail + naziv — u duhu ostatka novih kartica.
+.pokloni {
+	width: 100%;
+	margin-top: 1rem;
+	background: #fff;
+	border: 1px solid #e4e2ea;
+	border-radius: 10px;
+	padding: 0.7rem 0.85rem 0.8rem;
+	box-shadow: 0 1px 3px rgba(22, 22, 22, 0.05);
+}
+
+.pokloniHeader {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.8px;
+	color: #7f3f98;
+	padding-bottom: 0.55rem;
+	margin-bottom: 0.6rem;
+	border-bottom: 1px solid #f0edf4;
+
+	svg {
+		flex-shrink: 0;
+	}
+}
+
+.pokloniGrid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.5rem;
+}
+
+.poklonItem {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-width: 0;
+
+	// nadjačava `.label img {margin-left/-right}` (isti selektor, kasnije u fajlu)
+	img {
+		margin-left: 0;
+		margin-right: 0;
+	}
+
+	span {
+		font-size: 12.5px;
+		text-align: left;
+	}
+}
+
+.pokloniImage {
+	display: block;
+	border-radius: 8px;
+	flex-shrink: 0;
+}
+
+.RadioGroupItem {
+	width: 100%;
+	border-radius: 0.75rem;
+	position: absolute;
+	top: 0;
+	left: 0;
+	border: 2px dashed var(--input-border);
+	height: 100%;
+	background-color: #f6f6f6;
+	cursor: pointer;
+}
+
+.RadioGroupItem[data-state='checked'] {
+	outline: 3px solid #2C5F96;
+	box-shadow: 0 0 0 2px #2C5F96;
+	background-color: rgba(56, 152, 255, 0.128);
+	z-index: 0;
+	border: none;
+	height: 100%;
+
+	// ako je checked, onda je label crni
+	&+input+label {
+		color: rgb(0, 0, 0);
+	}
+}
+
+.RadioGroupItem:hover {
+	box-shadow: 0 0 0 3px var(--input-border);
+	height: 100%;
+	border: none;
+}
+
+.RadioGroupItem:focus {
+	box-shadow: 0 0 0 3px var(--focus);
+	height: 100%;
+	border: none;
+}
+
+.RadioGroupIndicator {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	position: relative;
+	overflow: hidden;
+}
+
+.RadioGroupIndicator::after {
+	content: '';
+	display: block;
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+}

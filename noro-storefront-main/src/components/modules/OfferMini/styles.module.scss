@@ -1,0 +1,128 @@
+@use 'src/styles/media' as query;
+@use 'src/styles/variables' as vars;
+
+// Mini blok ponude — nastavlja svetlo ljubičastu pozadinu Trust sekcije
+// (flat spoj gore), Consequences ispod počinje svojom svetlo plavom (flat
+// spoj kao i do sada). Kartica u duhu tier kartica iz runde 1: ljubičasti
+// bedž, r20+, senka; mobilno puna širina.
+.offerMini {
+	background-color: rgba(127, 63, 152, 0.2);
+	padding: 0 vars.$container-padding 3.4rem;
+	text-align: center;
+
+	h2 {
+		color: #0d2956;
+		font-weight: 800;
+		font-size: clamp(1.65rem, 2.9vw, 2.35rem);
+		letter-spacing: -0.5px;
+		line-height: 1.15;
+		margin: 0 0 1.9rem;
+	}
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		padding-bottom: 2.4rem;
+
+		h2 {
+			margin-bottom: 1.5rem;
+		}
+	}
+}
+
+.card {
+	position: relative;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.4rem;
+	width: 100%;
+	max-width: 420px;
+	background: #ffffff;
+	border: 2px solid #7f3f98;
+	border-radius: 22px;
+	padding: 1.9rem 1.5rem 1.5rem;
+	box-shadow: 0 20px 44px rgba(63, 22, 82, 0.22), 0 8px 18px rgba(63, 22, 82, 0.14);
+
+	// CTA u kartici: puna brend ljubičasta (kao "ZAVRŠI PORUDŽBINU" dugme)
+	button {
+		width: 100%;
+		margin-top: 0.85rem;
+		background: #7f3f98;
+		white-space: normal;
+		line-height: 1.3;
+
+		&:hover {
+			filter: none;
+			background: #8f4baa;
+		}
+
+		&:active {
+			filter: none;
+			background: #6d3583;
+		}
+	}
+}
+
+.badge {
+	position: absolute;
+	top: -13px;
+	left: 50%;
+	transform: translateX(-50%);
+	background: #7f3f98;
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: 0.6px;
+	padding: 4px 14px;
+	border-radius: 999px;
+	white-space: nowrap;
+	box-shadow: 0 2px 6px rgba(127, 63, 152, 0.3);
+}
+
+.name {
+	color: #0d2956;
+	font-size: 1.15rem;
+	font-weight: 800;
+}
+
+.prices {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+}
+
+.anchor {
+	color: #9aa3b2;
+	font-size: 0.95rem;
+	font-weight: 600;
+	text-decoration: line-through;
+}
+
+.price {
+	color: #0d2956;
+	font-size: 2rem;
+	font-weight: 800;
+	line-height: 1.05;
+}
+
+.perNight {
+	color: rgba(13, 41, 86, 0.72);
+	font-size: 0.9rem;
+	font-weight: 700;
+}
+
+.ship {
+	color: rgba(13, 41, 86, 0.72);
+	font-size: 0.9rem;
+	font-weight: 700;
+}
+
+.shipFree {
+	color: #2e7d32;
+}
+
+.proof {
+	color: rgba(13, 41, 86, 0.62);
+	font-size: 0.82rem;
+	font-weight: 600;
+	margin-top: 0.15rem;
+}

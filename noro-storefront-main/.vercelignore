@@ -1,0 +1,16 @@
+# Reference material only — 35.6 MB of captured Shopify HTML and GemPages JSON.
+# Nothing in here is imported by application code at build or runtime; it exists
+# so the migration can be checked against the live site it replaces.
+_source/
+
+# Architecture documentation is not needed in the deployed bundle.
+docs/
+
+# Test suites and fixtures.
+tests/
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+playwright-report/
+test-results/

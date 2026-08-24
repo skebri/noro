@@ -1,0 +1,164 @@
+@use 'src/styles/media' as query;
+
+// Footer (Grüns-stil): brend plava (#01639a, MIKRO runda — ranije navy #081c38),
+// beli logo (maska), na dnu džinovska dekorativna tipografija sa proizvodom u
+// sredini. Na svetlijoj plavoj su bele rgba nijanse blago pojačane (kontrast).
+.footer {
+	background: #01639a;
+	color: rgba(255, 255, 255, 0.92);
+	padding: 3rem 1.5rem 0;
+	overflow: hidden;
+}
+
+.wrapper {
+	max-width: 1200px;
+	margin: 0 auto;
+}
+
+/* === GORNJI DEO (LOGO/SOCIALS | KONTAKT) === */
+
+.topSection {
+	display: grid;
+	grid-template-columns: 1.25fr 1fr 1fr;
+	gap: 2rem 3rem;
+	align-items: start;
+	padding-bottom: 2rem;
+	margin-bottom: 1.6rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		grid-template-columns: 1fr;
+		gap: 1.8rem;
+	}
+}
+
+.brandCol {
+	text-align: left;
+}
+
+.logoWhite {
+	display: block;
+	width: 152px;
+	height: 27px;
+	margin-bottom: 0.9rem;
+	background: #ffffff;
+	-webkit-mask: url('/images/noro-logo-linear.svg') no-repeat left center / contain;
+	mask: url('/images/noro-logo-linear.svg') no-repeat left center / contain;
+}
+
+.tagline {
+	color: rgba(255, 255, 255, 0.78);
+	font-size: 0.9rem;
+	font-weight: 600;
+	margin: 0 0 1.3rem;
+}
+
+.socials {
+	display: flex;
+	gap: 0.8rem;
+}
+
+.socialIcon {
+	background: #ffffff;
+	border-radius: 50%;
+	width: 48px;
+	height: 48px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform 0.2s;
+
+	svg {
+		display: block;
+	}
+
+	&:hover {
+		transform: translateY(-2px);
+	}
+}
+
+.contact {
+	justify-self: start;
+	text-align: left;
+}
+
+
+.linksLabel {
+	color: #ffffff;
+	font-size: 0.92rem;
+	font-weight: 800;
+	letter-spacing: 1.2px;
+	margin-bottom: 1.1rem;
+	text-transform: uppercase;
+}
+
+.linkItem {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	text-decoration: none;
+	color: rgba(255, 255, 255, 0.9);
+	font-size: 0.95rem;
+	font-weight: 500;
+	margin-bottom: 0.8rem;
+
+	svg {
+		flex-shrink: 0;
+	}
+
+	&[href]:hover {
+		color: #ffffff;
+	}
+}
+
+/* === DONJI DEO (COPYRIGHT) === */
+
+.bottomSection {
+	text-align: center;
+	padding-bottom: 0.5rem;
+}
+
+.copyright {
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: rgba(255, 255, 255, 0.8);
+	letter-spacing: 0.5px;
+}
+
+
+/* === DŽINOVSKA TIPOGRAFIJA === */
+
+.giant {
+	position: relative;
+	text-align: center;
+	padding: 2.6rem 0 3rem;
+	user-select: none;
+}
+
+.giantLine {
+	display: block;
+	font-weight: 800;
+	font-size: clamp(2.5rem, 9vw, 8rem);
+	line-height: 0.98;
+	letter-spacing: -2px;
+	white-space: nowrap;
+	// Ton-na-ton tint nove plave: #01486f vs #01639a ≈ 1.5:1 — isti odnos kao
+	// raniji #143767 vs navy #081c38 (≈1.49:1)
+	color: #01486f;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		letter-spacing: -1px;
+	}
+}
+
+// Maskota trakice (sticker) preko šava između dva reda džinovskog teksta.
+.giantImg {
+	position: absolute;
+	left: 51%;
+	top: 50%;
+	transform: translate(-50%, -52%) rotate(-6deg);
+	width: clamp(200px, 28vw, 400px);
+	height: auto;
+	z-index: 1;
+	filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));
+}

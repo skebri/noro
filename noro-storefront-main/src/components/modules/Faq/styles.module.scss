@@ -1,0 +1,147 @@
+@use 'src/styles/media' as query;
+@use 'src/styles/variables' as vars;
+
+// FAQ (Grüns-stil): veliki naslov levo, pitanja desno kao čiste linije sa
+// chevron indikatorom — bez okvira/kartice.
+$navy: #0d2956;
+
+.faq {
+	padding: 3.4rem vars.$container-padding 3.8rem;
+	background-color: #f0f7fc;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		padding: 2.4rem vars.$container-padding 2.6rem;
+	}
+
+	.wrapper {
+		max-width: 1100px;
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: 0.85fr 1.65fr;
+		gap: 3rem;
+		align-items: start;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			grid-template-columns: 1fr;
+			gap: 1.4rem;
+		}
+	}
+}
+
+.title {
+	color: $navy;
+	font-weight: 800;
+	font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+	line-height: 1.1;
+	letter-spacing: -0.8px;
+	margin: 0;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		text-align: center;
+	}
+}
+
+.AccordionRoot {
+	width: 100%;
+}
+
+.AccordionItem {
+	overflow: hidden;
+	border-bottom: 1px solid rgba(13, 41, 86, 0.22);
+}
+
+.AccordionItem:focus-within {
+	position: relative;
+	z-index: 1;
+}
+
+.AccordionHeader {
+	display: flex;
+}
+
+.AccordionTrigger {
+	font-family: inherit;
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1.25rem 0;
+	font-size: 1.1rem;
+	font-weight: 600;
+	line-height: 1.35;
+	text-align: left;
+	color: $navy;
+	background: none;
+	border: none;
+	cursor: pointer;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		padding: 1.05rem 0;
+		font-size: 1rem;
+	}
+}
+
+.AccordionChevron {
+	flex-shrink: 0;
+	width: 22px;
+	height: 22px;
+	color: $navy;
+	transition: transform 0.25s cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+.AccordionTrigger[data-state='open'] > .AccordionChevron {
+	transform: rotate(180deg);
+}
+
+.AccordionContent {
+	overflow: hidden;
+	font-size: 0.98rem;
+	line-height: 1.65;
+	color: rgba(13, 41, 86, 0.78);
+}
+
+.AccordionContent[data-state='open'] {
+	animation: slideDown 250ms cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+.AccordionContent[data-state='closed'] {
+	animation: slideUp 250ms cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+.AccordionContentText {
+	padding: 0 2.2rem 1.25rem 0;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		padding-right: 1.4rem;
+	}
+}
+
+@keyframes slideDown {
+	from {
+		height: 0;
+	}
+	to {
+		height: var(--radix-accordion-content-height);
+	}
+}
+
+@keyframes slideUp {
+	from {
+		height: var(--radix-accordion-content-height);
+	}
+	to {
+		height: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.AccordionContent[data-state='open'],
+	.AccordionContent[data-state='closed'] {
+		animation: none;
+	}
+
+	.AccordionChevron {
+		transition: none;
+	}
+}

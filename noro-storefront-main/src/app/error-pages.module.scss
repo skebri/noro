@@ -1,0 +1,90 @@
+// Shared by error.tsx, not-found.tsx and global-error.tsx.
+//
+// Deliberately self-contained: `global-error.tsx` replaces the root layout when it
+// renders, so it never receives globals.scss. Anything these pages need has to be
+// in this file, including the colour fallbacks — a CSS custom property defined in
+// globals.scss is not available there.
+
+.shell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 70vh;
+	padding: 48px 24px;
+	color: var(--text-dark, #000);
+	background: var(--background, #fff);
+	font-family: var(--work-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+}
+
+// global-error.tsx owns the whole document, so it fills the viewport instead.
+.shellStandalone {
+	min-height: 100vh;
+	margin: 0;
+}
+
+.card {
+	width: 100%;
+	max-width: 34rem;
+	text-align: center;
+}
+
+.code {
+	margin: 0 0 12px;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--text-secondary, #808080);
+}
+
+.title {
+	margin: 0 0 12px;
+	font-size: clamp(1.5rem, 4vw, 2rem);
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.body {
+	margin: 0 0 28px;
+	font-size: 1rem;
+	line-height: 1.6;
+	color: var(--text-secondary, #808080);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: center;
+}
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 0 24px;
+	border: 1px solid var(--secondary, #2b2b2b);
+	border-radius: 999px;
+	background: var(--secondary, #2b2b2b);
+	color: var(--text-light, #fff);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.buttonQuiet {
+	background: transparent;
+	color: var(--text-dark, #000);
+}
+
+// Support reference for the digest. Shown because the alternative is asking a
+// customer to describe a stack trace over the phone.
+.reference {
+	margin: 24px 0 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.75rem;
+	color: var(--text-secondary, #808080);
+	word-break: break-all;
+}

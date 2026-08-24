@@ -1,0 +1,14 @@
+// Plava zona LP-a (hero + band + power + izlaz u belo) — zajednički wrapper.
+//
+// Zašto base coat, a ne jedan veliki gradijent: pozicije prelaza (dno heroja,
+// dno power sekcije) zavise od visine sadržaja koja varira po viewportu, pa
+// jedan top-referenced gradijent na wrapperu ne može da ih prati. Umesto toga
+// sekcije nose svoje pixel-usklađene cosine lance (flat identična boja na
+// svakom spoju + negativni overlap), a wrapper daje azurni base coat u boji
+// šava: eventualni subpixel procep između sekcija (zoom/DPR zaokruživanje)
+// pokazuje azurnu umesto bele — horizontalna linija/šav fizički ne može da se
+// pojavi na spoju hero↔band. Ispod bele zone (.rest i niže) base se ne vidi
+// jer su svi elementi opaque.
+.blueZone {
+	background: #95d1f1;
+}

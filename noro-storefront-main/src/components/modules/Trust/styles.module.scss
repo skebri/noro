@@ -1,0 +1,265 @@
+@use 'src/styles/media' as query;
+@use 'src/styles/variables' as vars;
+
+// Testimonijali (Grüns-stil): svetla pozadina, zvezdice + veliki naslov,
+// kategorije, 3 tekst recenzije, red video kartica (Vimeo).
+$navy: #0d2956;
+
+.trust {
+	// Bez preklopa sa "Kako se koristi?" panelom (panel uklonjen) — normalan
+	// gornji padding, sekcije stoje jedna ispod druge
+	padding: 3.2rem vars.$container-padding 3rem;
+	// Brend ljubičasta #7F3F98 sa smanjenim opacity-jem (da ne bude skroz ljubičasto)
+	background-color: rgba(127, 63, 152, 0.2);
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		padding: 2.4rem vars.$container-padding 2.2rem;
+	}
+
+	.wrapper {
+		max-width: 1280px;
+		margin: 0 auto;
+		text-align: center;
+	}
+
+	h2 {
+		color: $navy;
+		font-weight: 800;
+		font-size: clamp(1.75rem, 3.2vw, 2.7rem);
+		line-height: 1.15;
+		letter-spacing: -0.6px;
+		margin: 0 0 1.5rem;
+	}
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	margin-bottom: 0.7rem;
+	color: $navy;
+	font-size: 0.95rem;
+
+	strong {
+		font-weight: 800;
+	}
+}
+
+.stars {
+	display: inline-flex;
+	gap: 1px;
+
+	svg {
+		display: block;
+	}
+}
+
+.pills {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.6rem;
+	margin-bottom: 2.2rem;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		gap: 0.45rem;
+		margin-bottom: 1.7rem;
+	}
+}
+
+.pill {
+	display: inline-block;
+	padding: 0.55rem 1.5rem;
+	border-radius: 999px;
+	border: 1.5px solid rgba(13, 41, 86, 0.55);
+	background: none;
+	color: $navy;
+	font-size: 0.95rem;
+	font-weight: 700;
+	font-family: inherit;
+	cursor: pointer;
+	transition: 0.2s background-color, 0.2s color, 0.2s border-color;
+
+	// Neaktivna pilula na hover: svetlo ljubičasti tint, tekst ostaje navy
+	&:hover {
+		background-color: rgba(127, 63, 152, 0.14);
+		border-color: rgba(127, 63, 152, 0.55);
+	}
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		padding: 0.42rem 1.05rem;
+		font-size: 0.85rem;
+	}
+}
+
+.pillActive {
+	background: #7f3f98;
+	border-color: transparent;
+	color: #ffffff;
+
+	// Hover aktivne pilule NE sme da vrati svetlu pozadinu (beli tekst bi
+	// postao nečitljiv) — samo blago posvetli
+	&:hover {
+		background-color: #8f4baa;
+		border-color: transparent;
+	}
+}
+
+.reviews {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 2.4rem;
+	max-width: 1150px;
+	margin: 0 auto 2.6rem;
+	// Najviši tab je 180px — fiksni minimum da se video red ispod NE pomera
+	// pri prebacivanju tabova
+	min-height: 180px;
+	align-items: start;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		grid-template-columns: 1fr;
+		gap: 1.7rem;
+		margin-bottom: 2rem;
+	}
+}
+
+.review {
+	.stars {
+		margin-bottom: 0.55rem;
+	}
+
+	h3 {
+		color: $navy;
+		font-size: 1.08rem;
+		font-weight: 700;
+		line-height: 1.35;
+		margin: 0 0 0.55rem;
+	}
+
+	p {
+		color: rgba(13, 41, 86, 0.78);
+		font-size: 0.95rem;
+		line-height: 1.6;
+		margin: 0 0 0.7rem;
+	}
+}
+
+.rname {
+	color: $navy;
+	font-size: 0.92rem;
+	font-weight: 700;
+}
+
+.videos {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 1.1rem;
+	max-width: 1280px;
+	margin: 0 auto;
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		display: flex;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		gap: 0.75rem;
+		margin: 0 -1rem;
+		padding: 0 1rem;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+}
+
+.vcard {
+	position: relative;
+	aspect-ratio: 9 / 16;
+	border-radius: 18px;
+	overflow: hidden;
+	background: #000000;
+	box-shadow: 0 10px 24px rgba(2, 42, 74, 0.18);
+
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		flex: 0 0 66%;
+		scroll-snap-align: center;
+	}
+
+	iframe {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+}
+
+.vposter {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.18) 100%);
+	}
+}
+
+.vlabel {
+	position: absolute;
+	top: 12px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1;
+	white-space: nowrap;
+	background: rgba(255, 255, 255, 0.92);
+	color: #0d2956;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	padding: 5px 12px;
+	border-radius: 999px;
+}
+
+.vplay {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 1;
+	width: 46px;
+	height: 46px;
+	border-radius: 50%;
+	background: rgba(13, 41, 86, 0.82);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: 0.2s transform, 0.2s background;
+
+	svg {
+		margin-left: 3px;
+	}
+}
+
+.vposter:hover .vplay {
+	transform: translate(-50%, -50%) scale(1.08);
+	background: rgba(13, 41, 86, 0.95);
+}
+

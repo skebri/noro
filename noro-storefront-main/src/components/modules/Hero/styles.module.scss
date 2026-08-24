@@ -1,0 +1,672 @@
+@use 'src/styles/media' as query;
+@use 'src/styles/variables' as vars;
+
+// Grüns-stil hero: belo gore, pri dnu prelaz u svetlu azurnu (nastavlja se u
+// sledećoj sekciji), tekst kolona levo + proizvod desno.
+$navy: #0d2956;
+// Tačna sredina cosine-eased rampe belo → #2aa3e3 (SEAM FIX runda: hero je sada
+// JEDINI vlasnik prelaza — rampa se završava solid azurnom #2aa3e3 na samom dnu
+// heroja, a band kreće flat #2aa3e3; $seam-blue je samo srednji stop rampe).
+$seam-blue: #95d1f1;
+
+.hero {
+	// SEAM FIX runda: belo/svetlo dok traje sadržaj (naslov/kvačice), pa ceo
+	// prelaz belo → SOLID #2aa3e3 unutar heroja (cosine-eased stopovi, flat
+	// azurni završetak uz ivicu sekcije). Band preuzima istom bojom (#2aa3e3
+	// flat vrh + -2px overlap) — nema drugog gradijenta na šavu, pa nema ni
+	// svetle trake između dve rampe.
+	// PRODUŽENE RAMPE +30% runda: rampa 175→260px (isti stopovi, skalirane
+	// pozicije) — ukupan ulaz belo→stabilna #1e9ade ≈ 330px, simetrično sa
+	// izlazom; plava kreće praktično odmah ispod garancija reda (klirens 12px)
+	background: linear-gradient(
+		180deg,
+		#ffffff 0%,
+		#ffffff calc(100% - 260px),
+		#f9fcfe calc(100% - 232px),
+		#e6f4fc calc(100% - 202px),
+		#cae8f8 calc(100% - 174px),
+		#a7d9f3 calc(100% - 144px),
+		$seam-blue calc(100% - 129px),
+		#82c9ef calc(100% - 116px),
+		#5fbaea calc(100% - 86px),
+		#43aee6 calc(100% - 58px),
+		#30a6e4 calc(100% - 28px),
+		#2aa3e3 calc(100% - 6px),
+		#2aa3e3 100%
+	);
+	padding: 0 vars.$container-padding;
+
+	// Na mobilnom tekst ostaje na belom — ista cosine rampa do solid #2aa3e3.
+	// PRODUŽENE RAMPE +30%: 165→230px (ukupan ulaz ≈ 265px)
+	@include query.media('screen', '<breakpoint-lg-tablet') {
+		background: linear-gradient(
+			180deg,
+			#ffffff 0%,
+			#ffffff calc(100% - 230px),
+			#f9fcfe calc(100% - 205px),
+			#e6f4fc calc(100% - 180px),
+			#cae8f8 calc(100% - 155px),
+			#a7d9f3 calc(100% - 128px),
+			$seam-blue calc(100% - 116px),
+			#82c9ef calc(100% - 102px),
+			#5fbaea calc(100% - 75px),
+			#43aee6 calc(100% - 50px),
+			#30a6e4 calc(100% - 25px),
+			#2aa3e3 calc(100% - 4px),
+			#2aa3e3 100%
+		);
+	}
+
+	.wrapper {
+		// Hero širi od ostalih sekcija (92% / cap 1600px) — sekcija "diše" na
+		// velikim ekranima (VIZUELNA runda, dopuna 9)
+		width: min(92%, 1600px);
+		margin: 0 auto;
+		display: flex;
+		align-items: center;
+		gap: 2.5rem;
+		// PRODUŽENE RAMPE +30%: rampa 260px + klirens SMANJEN 54→12px (plava
+		// kreće odmah ispod garancija reda) → donji padding 17rem (272px)
+		padding: 3.25rem 0 17rem;
+
+		// ATF reorg (mobilni, LP audit runda 2): rating → H1 → podnaslov →
+		// slika → check lista → CTA → cenovni teaser → garancija. Redosled se
+		// postiže `display: contents` na .content + `order` na deci, pa
+		// desktop dvokolonski DOM ostaje netaknut.
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			width: 100%;
+			flex-direction: column;
+			gap: 0;
+			// PRODUŽENE RAMPE +30%: rampa 230px + klirens 59→12px → donji padding
+			// 15.1rem (241.6px). ATF: gornji padding 0.5rem + stegnuti mobilni
+			// razmaci iz H1 runde OSTAJU (odluka korisnika)
+			padding: 0.5rem 0 15.1rem;
+		}
+	}
+
+	.content {
+		// Desktop odnos kolona 50:50 (tekst : vizual) — video kartica je posle
+		// 1/0.7 cropa niža, pa uravnotežene kolone lepše pune hero
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			display: contents;
+		}
+
+		h1 {
+			// RETAIL DISPLAY preview runda: lokalno (Fontstand) aktiviran Retail
+			// Display kao PRVI izbor — font fajlovi se NE hostuju (nema web
+			// licence); Bricolage ostaje učitan kao fallback za sve bez lokalne
+			// aktivacije. RETAIL BLACK runda: weight 900 = Retail Display Black
+			// (700 Bold ispao mršav); Bricolage fallback mapira 900 na svojih 800.
+			font-family: 'Retail Display', var(--bricolage), sans-serif;
+			font-weight: 900;
+			// TIPOGRAFIJA runda (Grüns mere): 44px na 1440 (cap 2.75rem); mobilni
+			// srazmerno kroz ISTI clamp (bez fiksnog override-a), max 44
+			font-size: clamp(1.9rem, 3.1vw, 2.75rem);
+			// GRÜNS DEVTOOLS runda: line-height 1.12→1.1 (tačna Grüns vrednost)
+			line-height: 1.1;
+			// GRÜNS DEVTOOLS runda: letter-spacing normal (Grüns spec; -0.02em ukinut)
+			letter-spacing: normal;
+			color: $navy;
+			// SPACING mikro-runda: H1 → podnaslov 1rem desktop / 0.625rem mobilni
+			margin: 0 0 1rem;
+
+			@include query.media('screen', '<breakpoint-lg-tablet') {
+				order: 2;
+				text-align: center;
+				// GRÜNS DEVTOOLS runda: i mobilni 1.12→1.1 (ista Grüns vrednost)
+				line-height: 1.1;
+				margin-bottom: 0.625rem;
+			}
+		}
+	}
+
+	// Deo naslova posle crtice u brend ljubičastoj (à la Grüns dvobojni naslov).
+	// H1 teče u JEDNOM redu (prirodno lomljenje) — display:block iz mikro-runde
+	// UKLONJEN po odluci korisnika; stegnuti mobilni razmaci ostaju.
+	.h1Accent {
+		color: #7f3f98;
+	}
+
+	// Grüns-stil rating blok: red 1 = avatari + zvezdice + ocena, red 2 = brojevi
+	.rating {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.4rem;
+		// SPACING mikro-runda: rating → H1 1.25rem desktop / 0.75rem mobilni
+		margin-bottom: 1.25rem;
+		color: $navy;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			order: 1;
+			align-items: center;
+			width: 100%;
+			margin-bottom: 0.75rem;
+		}
+	}
+
+	.ratingTop {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		// TIPOGRAFIJA runda (Grüns mere): rating blok oba reda 16px na desktopu
+		font-size: 1rem;
+
+		strong {
+			font-weight: 800;
+		}
+
+		.stars {
+			display: inline-flex;
+			gap: 1px;
+
+			svg {
+				display: block;
+			}
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			font-size: 0.92rem;
+		}
+	}
+
+	// 3 preklopljena okrugla avatara (~30px, -8px overlap, beli border)
+	.avatars {
+		display: inline-flex;
+
+		img {
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			border: 2px solid #ffffff;
+			object-fit: cover;
+			object-position: 50% 22%;
+			box-shadow: 0 1px 4px rgba(2, 30, 60, 0.25);
+			display: block;
+		}
+
+		img + img {
+			margin-left: -8px;
+		}
+	}
+
+	.ratingSub {
+		margin: 0;
+		// TIPOGRAFIJA runda (Grüns mere): rating blok oba reda 16px na desktopu
+		font-size: 1rem;
+		font-weight: 500;
+		color: rgba(13, 41, 86, 0.78);
+
+		strong {
+			font-weight: 800;
+			color: $navy;
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			font-size: 0.8rem;
+			text-align: center;
+		}
+	}
+
+	.checks {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 0.35rem;
+		display: grid;
+		gap: 0.72rem;
+
+		li {
+			display: flex;
+			align-items: flex-start;
+			gap: 0.6rem;
+
+			span {
+				// TIPOGRAFIJA runda (Grüns mere): check stavke 18px na desktopu
+				font-size: 1.125rem;
+				font-weight: 600;
+				line-height: 1.4;
+				color: $navy;
+				text-align: left;
+			}
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			order: 5;
+			// SPACING mikro-runda: mobilni gap 0.6rem→0.7rem
+			gap: 0.7rem;
+			width: fit-content;
+			margin-inline: auto;
+
+			li span {
+				font-size: 0.98rem;
+			}
+		}
+	}
+
+	.checkIcon {
+		flex-shrink: 0;
+		margin-top: 2px;
+	}
+
+	.desc {
+		font-size: 1.05rem;
+		line-height: 1.6;
+		color: $navy;
+		margin: 0 0 0.35rem;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			order: 5;
+			text-align: center;
+		}
+	}
+
+	// Podnaslov — poseban red ispod H1, pre check liste (isti vizuelni stil kao .desc)
+	.subtitle {
+		// TIPOGRAFIJA runda (Grüns mere): podnaslov 18px na desktopu
+		font-size: 1.125rem;
+		line-height: 1.6;
+		color: $navy;
+		// SPACING mikro-runda: negativni top UKINUT (−0.35rem→0), podnaslov →
+		// check lista 1.375rem desktop
+		margin: 0 0 1.375rem;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			order: 3;
+			text-align: center;
+			font-size: 0.94rem;
+			line-height: 1.5;
+			margin: 0 0 0.15rem;
+		}
+	}
+
+	.ctaWrap {
+		position: relative;
+		// SPACING mikro-runda: check lista → CTA 2.4rem desktop / 1.4rem mobilni
+		// (pilula overhang ~14px uračunat u ciljnu vizuelnu vrednost)
+		margin-top: 2.4rem;
+		width: fit-content;
+
+		// Tvrda offset senka + 3D press SAMO na hero dugmetu (à la Grüns):
+		// dugme "stoji" na tamnom sloju, na hover/klik se spušta na njega.
+		// BUILD 2: tekst 20px/800 + VEĆE dugme — padding 22px vertikalno /
+		// 56px horizontalno (Grüns široko dugme; badge pilula iznad ostaje
+		// centrirana na gornjoj ivici)
+		// EXIT-FADE runda dopuna: SOLID brend ljubičasta #7f3f98 umesto
+		// gradijenta (hover svetlija #8f4baa, active tamnija #6d3583 — solid
+		// pattern; filter brightness uklonjen da se ne duplira sa solid bojama).
+		// Grüns doterivanje: VELIKI zaobljeni pravougaonik (radius 30px umesto
+		// pilule r999) + tvrda skoro-crna offset senka 6px (press geometrija:
+		// hover spušta 3px → senka 3px, active 6px → senka 0)
+		button {
+			font-size: 1.25rem;
+			font-weight: 800;
+			padding: 1.375rem 3.5rem;
+			border-radius: 30px;
+			background: #7f3f98;
+			color: #ffffff;
+			box-shadow: 0 6px 0 rgba(0, 0, 0, 0.88);
+
+			&:hover {
+				background: #8f4baa;
+				filter: none;
+				transform: translateY(3px);
+				box-shadow: 0 3px 0 rgba(0, 0, 0, 0.88);
+			}
+
+			&:active {
+				background: #6d3583;
+				filter: none;
+				transform: translateY(6px);
+				box-shadow: 0 0 0 rgba(0, 0, 0, 0.88);
+			}
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			order: 6;
+			margin-top: 1.4rem;
+			width: 100%;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+
+			button {
+				width: 100%;
+				max-width: 420px;
+				// FONT SWAP runda: dugme je ovde full-width pa horizontalni padding
+				// 3.5rem samo krade prostor tekstu — na 375 je "PORUČI SADA I PRODIŠI"
+				// bio ellipsis-ovan (i u Poppins ~2px, u Work Sans ~5px preko).
+				padding-left: 1rem;
+				padding-right: 1rem;
+			}
+		}
+	}
+
+	.ctaBadge {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		z-index: 1;
+		pointer-events: none;
+		white-space: nowrap;
+		// EXIT-FADE runda dopuna 2: pilula na azurnoj #1e9ade sa BELIM tekstom
+		// (mere iste; preklop 50% preko gornje ivice dugmeta već postoji kroz
+		// translate(-50%, -50%) — Grüns pozicija)
+		background: #1e9ade;
+		color: #ffffff;
+		// BUILD 2: pilula KOMPAKTNIJA — font ostaje 16px, manji padding oko
+		// teksta; tekst u jednom redu (nowrap), i dalje centrirana na gornjoj
+		// ivici dugmeta
+		font-size: 1rem;
+		font-weight: 800;
+		letter-spacing: 0.6px;
+		text-transform: uppercase;
+		padding: 4px 12px;
+		border-radius: 999px;
+		box-shadow: 0 3px 10px rgba(2, 20, 50, 0.22);
+	}
+
+	// Cenovni teaser (#26a) — sitan red ispod garancija čipa (BUILD redosled)
+	.priceTeaser {
+		margin: 0.8rem 0 0;
+		font-size: 0.85rem;
+		font-weight: 700;
+		color: rgba(13, 41, 86, 0.78);
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			order: 8;
+			text-align: center;
+			margin: 0.7rem 0 0;
+			font-size: 0.8rem;
+		}
+	}
+
+	// Garancija red (Grüns "✓ Try It Risk-Free" stil): bez pilule — ljubičast
+	// krug sa kvačicom + bold navy tekst, centriran ispod CTA dugmeta.
+	// TIPOGRAFIJA runda (Grüns mere): tekst 16px
+	.guarantee {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		// SPACING mikro-runda: dugme → garancija 1.4rem na OBE širine (senka
+		// dugmeta 6px uračunata u ciljnu vizuelnu vrednost)
+		margin: 1.4rem auto 0;
+		font-size: 1rem;
+		font-weight: 800;
+		color: $navy;
+		width: fit-content;
+
+		svg {
+			flex-shrink: 0;
+		}
+	}
+
+	.visual {
+		// 50% širine (odnos 50:50 sa tekst kolonom); video kartica cap 600px
+		// ostaje centrirana u koloni
+		flex: 1;
+		display: flex;
+		justify-content: center;
+		position: relative;
+
+		// Meki brend glow iza kartice (ljubičasto-plavi blob)
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 8% -5% -8% -5%;
+			background: radial-gradient(closest-side, rgba(127, 63, 152, 0.4), rgba(0, 98, 154, 0.24) 55%, transparent 78%);
+			filter: blur(34px);
+			pointer-events: none;
+		}
+
+		img {
+			position: relative;
+			width: 100%;
+			// Cap ~600px (dopuna 9): vizual NE popunjava celu 60% kolonu —
+			// centriran u njoj (.visual flex + justify-content: center), diše
+			max-width: 600px;
+			height: auto;
+			border-radius: 20px;
+			// SEAM FIX: jedna kratka meka senka — stara dupla (0.42 + 0.26) je
+			// zatamnjivala belo ispod kartice pa pravila svetli peak pre rampe
+			box-shadow: 0 16px 36px rgba(2, 42, 74, 0.22);
+		}
+
+		// Video kartica: kvadratan izvor CSS-om kropovan na 1 / 0.7 → tačno 15%
+		// odsečeno gore + 15% dole (cover + center), trakica u kadru krupnija.
+		// Radius + senka OSTAJU na wrapperu; overflow: hidden seče višak kadra.
+		// DOPUNA: cap 600px UKLONJEN na desktopu — kartica puni celu 50% kolonu
+		// (width 100% od .visual; mobilni cap 400px u media grani ostaje)
+		.videoCard {
+			position: relative;
+			width: 100%;
+			aspect-ratio: 1 / 0.7;
+			overflow: hidden;
+			border-radius: 20px;
+			// SEAM FIX: ista jedna meka senka kao na img varijanti
+			box-shadow: 0 16px 36px rgba(2, 42, 74, 0.22);
+			background: #dbebf5;
+
+			video {
+				display: block;
+				width: 100%;
+				height: 100%;
+				// cover + center važi i za poster sliku — bez skoka pri učitavanju
+				object-fit: cover;
+				object-position: center;
+			}
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			order: 4;
+			width: 100%;
+
+			img {
+				max-width: 400px;
+				// ATF: vizual ograničen po visini (max ~42vh smernica; 34vh da
+				// H1 + vrh CTA stanu na 375×750), cover krop skida višak
+				height: min(34vh, 300px);
+				object-fit: cover;
+				object-position: center 62%;
+				// SPACING mikro-runda (mobilni): podnaslov → slika 0.85rem,
+				// slika → check lista 1.125rem
+				margin: 0.85rem auto 1.125rem;
+				border-radius: 16px;
+				// SEAM FIX: ujednačena meka senka i na mobilnom
+				box-shadow: 0 16px 36px rgba(2, 42, 74, 0.22);
+			}
+
+			// Mobilni: ISTI 15/15 krop (aspect-ratio iz desktop pravila važi;
+			// na ~343px širine kartica je ~240px visoka — unutar ATF budžeta)
+			.videoCard {
+				max-width: 400px;
+				// SPACING mikro-runda (mobilni): isti margini kao img varijanta
+				margin: 0.85rem auto 1.125rem;
+				border-radius: 16px;
+				// SEAM FIX: ujednačena meka senka i na mobilnom
+				box-shadow: 0 16px 36px rgba(2, 42, 74, 0.22);
+			}
+		}
+	}
+
+	// Okrugli "sale" sticker à la Grüns: navy krug sa duplim prstenom
+	// (ljubičasto/belo), zvezdice na vrhu, veliki procenat, ilustracija poklona
+	// i lenta sa presavijenim krajevima preko donje ivice.
+	.ribbon {
+		position: absolute;
+		top: 4%;
+		right: 4.5%;
+		width: 172px;
+		height: 172px;
+		border-radius: 50%;
+		background: #0d1b33;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.1rem;
+		text-align: center;
+		padding: 1rem 0.9rem 1.5rem;
+		transform: rotate(-6deg);
+		z-index: 2;
+		box-shadow:
+			0 0 0 3px #ffffff,
+			0 0 0 7px #7f3f98,
+			0 18px 38px rgba(2, 22, 46, 0.42);
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			top: 3%;
+			right: 3%;
+			width: 140px;
+			height: 140px;
+			padding: 0.7rem 0.6rem 1.1rem;
+			box-shadow:
+				0 0 0 2.5px #ffffff,
+				0 0 0 5.5px #7f3f98,
+				0 14px 28px rgba(2, 22, 46, 0.4);
+		}
+	}
+
+	.ribbonStars {
+		display: flex;
+		gap: 3px;
+		margin-bottom: 0.12rem;
+
+		svg {
+			display: block;
+		}
+	}
+
+	.ribbonPre {
+		color: rgba(255, 255, 255, 0.85);
+		font-size: 0.66rem;
+		font-weight: 700;
+		letter-spacing: 0.6px;
+		text-transform: uppercase;
+		line-height: 1;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			font-size: 0.58rem;
+		}
+	}
+
+	.ribbonBig {
+		color: #ffffff;
+		font-size: 1.9rem;
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.5px;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			font-size: 1.45rem;
+		}
+	}
+
+	.ribbonPost {
+		color: #ffffff;
+		font-size: 0.8rem;
+		font-weight: 800;
+		letter-spacing: 1.2px;
+		text-transform: uppercase;
+		line-height: 1.1;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			font-size: 0.66rem;
+		}
+	}
+
+	.ribbonSub {
+		color: rgba(255, 255, 255, 0.75);
+		font-size: 0.58rem;
+		font-weight: 600;
+		line-height: 1.2;
+		max-width: 118px;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			font-size: 0.52rem;
+			max-width: 96px;
+		}
+	}
+
+	.ribbonGifts {
+		line-height: 1;
+		margin-top: 0.18rem;
+
+		svg {
+			display: block;
+			filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			margin-top: 0.1rem;
+
+			svg {
+				width: 40px;
+				height: 20px;
+			}
+		}
+	}
+
+	// Lenta preko donjeg dela stickera — presavijeni krajevi vire sa strana
+	.ribbonBanner {
+		position: absolute;
+		bottom: 8px;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 1;
+		background: #7f3f98;
+		color: #ffffff;
+		font-size: 0.62rem;
+		font-weight: 800;
+		letter-spacing: 0.8px;
+		text-transform: uppercase;
+		white-space: nowrap;
+		padding: 5px 13px;
+		box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+			top: 3.5px;
+			border: 11px solid #5f2d75;
+			z-index: -1;
+		}
+
+		&::before {
+			left: -13px;
+			border-left-color: transparent;
+		}
+
+		&::after {
+			right: -13px;
+			border-right-color: transparent;
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			bottom: 5px;
+			font-size: 0.54rem;
+			padding: 4px 10px;
+
+			&::before,
+			&::after {
+				top: 3px;
+				border-width: 9.5px;
+			}
+
+			&::before {
+				left: -11px;
+			}
+
+			&::after {
+				right: -11px;
+			}
+		}
+	}
+}

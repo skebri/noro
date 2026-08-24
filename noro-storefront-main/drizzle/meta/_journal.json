@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1786722807142,
+      "tag": "0000_markets_geography",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1786777732508,
+      "tag": "0001_market_countries_split",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1786777819206,
+      "tag": "0002_countries_geography_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1786789697270,
+      "tag": "0003_order_submissions",
+      "breakpoints": true
+    }
+  ]
+}

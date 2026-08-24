@@ -1,0 +1,155 @@
+// Shop (full catalog store) styles — Noro brand. Iterating toward pixel-identical.
+$purple: #7F3F98;
+$ink: #1a1a1a;
+$muted: #6b7280;
+$line: #ececf0;
+$bg: #ffffff;
+$soft: #f6f6f8;
+
+.shop {
+	color: $ink;
+	font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+
+	h1, h2, h3, .shop-header__logo, .pdp__title, .pcard__title { font-family: 'Inter', sans-serif; }
+}
+
+.shop-header {
+	position: sticky; top: 0; z-index: 30;
+	display: flex; align-items: center; justify-content: space-between;
+	padding: 16px 24px; background: $bg; border-bottom: 1px solid $line;
+	&__logo {color: $purple; font-weight: 800; font-size: 1.6rem; letter-spacing: -0.02em; text-decoration: none;}
+	&__nav {display: flex; gap: 22px; a {color: $ink; text-decoration: none; font-size: 0.92rem; font-weight: 500;} }
+	&__cart {background: none; border: none; cursor: pointer; position: relative; color: $ink; display: flex; align-items: center;}
+	&__badge {position: absolute; top: -6px; right: -8px; background: $purple; color: #fff; font-size: 0.65rem; font-weight: 700; min-width: 17px; height: 17px; border-radius: 9px; display: flex; align-items: center; justify-content: center; padding: 0 4px;}
+}
+@media (max-width: 720px) { .shop-header__nav {display: none;} }
+
+.shop-announce {background: $purple; color: #fff; text-align: center; font-size: 0.8rem; font-weight: 600; padding: 8px 12px; letter-spacing: .01em;}
+.shop-header__burger {display: none; background: none; border: none; cursor: pointer; color: $ink;}
+@media (max-width: 720px) { .shop-header__burger {display: flex;} .shop-header {justify-content: space-between;} .shop-header__logo {position: absolute; left: 50%; transform: translateX(-50%);} }
+
+.shop-main {flex: 1; width: 100%; margin: 0 auto; padding: 0 0 60px;}
+.shop-main > * {max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px;}
+.shop-main > .shop-hero, .shop-main > .full-bleed {max-width: none; padding-left: 0; padding-right: 0;}
+
+// ── hero ──
+.shop-hero {background: linear-gradient(180deg, #faf7fc 0%, #fff 100%); text-align: center; padding: 56px 20px 60px;}
+.shop-hero h1 {font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 auto 14px; max-width: 760px; line-height: 1.1;}
+.shop-hero p {color: $muted; font-size: 1.1rem; max-width: 560px; margin: 0 auto 26px;}
+.shop-hero__cta {display: inline-block; background: $purple; color: #fff; padding: 15px 38px; border-radius: 14px; font-weight: 700; text-decoration: none; font-size: 1.05rem;}
+@media (max-width: 640px) { .shop-hero h1 {font-size: 1.9rem;} }
+
+// ── trust strip ──
+.shop-trust {display: flex; justify-content: center; gap: 38px; flex-wrap: wrap; padding: 22px 20px; border-top: 1px solid $line; border-bottom: 1px solid $line; background: $soft;}
+.shop-trust div {display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: $ink;}
+.shop-trust svg {color: $purple;}
+
+// ── sections ──
+.shop-section {padding: 48px 20px;}
+.shop-section__h {text-align: center; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 8px;}
+.shop-section__sub {text-align: center; color: $muted; margin: 0 0 32px;}
+
+// ── reviews ──
+.shop-reviews {display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px;}
+.shop-review {border: 1px solid $line; border-radius: 14px; padding: 20px; background: #fff;}
+.shop-review__stars {color: #f5a623; margin-bottom: 8px; letter-spacing: 2px;}
+.shop-review__title {font-weight: 700; margin: 0 0 6px;}
+.shop-review__body {color: #4b5563; font-size: 0.92rem; line-height: 1.55; margin: 0 0 12px;}
+.shop-review__author {font-size: 0.85rem; color: $muted; font-weight: 600;}
+
+// ── footer ──
+.shop-footer {background: #0f0f12; color: #cfcfd6; margin-top: 40px;}
+.shop-footer__cols {max-width: 1200px; margin: 0 auto; padding: 48px 20px 32px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 30px;}
+@media (max-width: 820px) { .shop-footer__cols {grid-template-columns: 1fr 1fr;} }
+.shop-footer__logo {color: #fff; font-weight: 800; font-size: 1.6rem; font-family: 'Inter', sans-serif; margin-bottom: 10px;}
+.shop-footer__brand p {color: #9a9aa6; font-size: 0.9rem; line-height: 1.6; max-width: 260px;}
+.shop-footer h4 {color: #fff; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 14px;}
+.shop-footer a, .shop-footer span {display: block; color: #b3b3bd; text-decoration: none; font-size: 0.9rem; margin-bottom: 9px;}
+.shop-footer a:hover {color: #fff;}
+.shop-footer__pay {color: #7fce8f !important;}
+.shop-footer__bottom {border-top: 1px solid #26262c; text-align: center; padding: 18px; font-size: 0.8rem; color: #76767f;}
+
+// ── catalog grid ──
+.shop-grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px;}
+.pcard {
+	border: 1px solid $line; border-radius: 14px; overflow: hidden; background: $bg; text-decoration: none; color: $ink;
+	display: flex; flex-direction: column; transition: box-shadow .2s, transform .2s;
+	&:hover {box-shadow: 0 10px 30px rgba(0,0,0,.08); transform: translateY(-2px);}
+	&__img {aspect-ratio: 1; background: $soft; display: flex; align-items: center; justify-content: center; img {width: 100%; height: 100%; object-fit: cover;}}
+	&__body {padding: 14px 16px 18px;}
+	&__title {font-weight: 600; font-size: 1rem; margin: 0 0 6px;}
+	&__price {font-weight: 700; color: $ink;} &__compare {color: $muted; text-decoration: line-through; margin-left: 8px; font-weight: 500; font-size: .9rem;}
+	&__badge {display: inline-block; margin-top: 8px; font-size: .72rem; font-weight: 700; color: $purple; background: rgba(127,63,152,.1); padding: 3px 9px; border-radius: 20px;}
+}
+
+// ── PDP ──
+.shop-main .pdp {display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: start;}
+@media (max-width: 860px) { .shop-main .pdp {grid-template-columns: 1fr; gap: 24px;} }
+.pdp__gallery {position: sticky; top: 90px;}
+.pdp__main-img {aspect-ratio: 1; background: $soft; border-radius: 16px; overflow: hidden; img {width: 100%; height: 100%; object-fit: cover;}}
+.pdp__thumbs {display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; img {width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid $line; cursor: pointer;}}
+.pdp__title {font-size: 1.9rem; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.02em;}
+.pdp__price {font-size: 1.5rem; font-weight: 800;} .pdp__compare {color: $muted; text-decoration: line-through; margin-left: 10px; font-size: 1.1rem; font-weight: 500;}
+.pdp__desc {color: #374151; line-height: 1.65; margin: 18px 0; font-size: .96rem;}
+.pdp__section-label {font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: $muted; margin: 22px 0 10px;}
+
+.tier, .variant {display: flex; gap: 10px; flex-wrap: wrap;}
+.tier__opt, .variant__opt {
+	border: 2px solid $line; border-radius: 12px; padding: 12px 16px; cursor: pointer; background: #fff; font-weight: 600; font-size: .9rem;
+	display: flex; flex-direction: column; gap: 2px; min-width: 96px;
+	&.active {border-color: $purple; background: rgba(127,63,152,.05);}
+	small {color: $muted; font-weight: 500;}
+	.tier__save {color: #16a34a; font-weight: 700; font-size: .78rem;}
+}
+
+.bundle-box {border: 1px solid $line; border-radius: 12px; padding: 14px 16px; background: $soft; margin: 18px 0;
+	&__title {font-weight: 700; font-size: .9rem; margin: 0 0 8px;}
+	ul {margin: 0; padding-left: 18px; color: #374151; font-size: .9rem; li {margin: 3px 0;}}
+}
+
+.btn-primary {background: $purple; color: #fff; border: none; border-radius: 12px; padding: 16px 20px; font-weight: 700; font-size: 1rem; cursor: pointer; width: 100%; transition: filter .15s; &:hover {filter: brightness(1.08);} &:disabled {opacity: .5; cursor: default;}}
+.btn-ghost {background: #fff; color: $ink; border: 2px solid $line; border-radius: 12px; padding: 12px 18px; font-weight: 600; cursor: pointer;}
+
+// ── cart drawer ──
+.drawer-overlay {position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .25s; &.open {opacity: 1; pointer-events: auto;}}
+.drawer {position: fixed; top: 0; right: 0; height: 100%; width: 420px; max-width: 92vw; background: #fff; z-index: 70; transform: translateX(100%); transition: transform .28s ease; display: flex; flex-direction: column; box-shadow: -8px 0 40px rgba(0,0,0,.15); &.open {transform: none;}}
+.drawer__head {display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid $line; h3 {margin: 0; font-size: 1.1rem; font-weight: 800;} button {background: none; border: none; cursor: pointer; font-size: 1.3rem; color: $muted;}}
+.drawer__body {flex: 1; overflow-y: auto; padding: 8px 20px;}
+.drawer__empty {text-align: center; color: $muted; padding: 60px 0;}
+.cart-line {display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid $line;}
+.cart-line__img {width: 60px; height: 60px; border-radius: 8px; object-fit: cover; background: $soft; flex-shrink: 0;}
+.cart-line__info {flex: 1; min-width: 0;} .cart-line__title {font-weight: 600; font-size: .92rem; margin: 0 0 2px;} .cart-line__variant {color: $muted; font-size: .8rem;}
+.cart-line__qty {display: inline-flex; align-items: center; border: 1px solid $line; border-radius: 8px; margin-top: 6px; button {background: none; border: none; width: 26px; height: 26px; cursor: pointer; color: $ink;} span {min-width: 24px; text-align: center; font-size: .85rem;}}
+.cart-line__price {font-weight: 700; font-size: .92rem; white-space: nowrap;} .cart-line__remove {background: none; border: none; color: $muted; cursor: pointer; font-size: .75rem; text-decoration: underline; margin-top: 4px;}
+.drawer__upsells {border-top: 1px solid $line; padding: 14px 20px; &-title {font-size: .78rem; font-weight: 700; text-transform: uppercase; color: $muted; margin: 0 0 10px;}}
+.upsell {display: flex; align-items: center; gap: 10px; padding: 8px 0; img {width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: $soft;} .upsell__t {flex: 1; font-size: .85rem; font-weight: 600;} button {background: rgba(127,63,152,.1); color: $purple; border: none; border-radius: 8px; padding: 7px 12px; font-weight: 700; font-size: .8rem; cursor: pointer;}}
+.drawer__foot {border-top: 1px solid $line; padding: 16px 20px 20px;}
+.drawer__row {display: flex; justify-content: space-between; font-size: .92rem; margin-bottom: 6px;} .drawer__total {font-weight: 800; font-size: 1.15rem;}
+.drawer__save {color: #16a34a; font-weight: 700; font-size: .85rem; margin-bottom: 10px;}
+
+// ── checkout ──
+.checkout {display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh;}
+@media (max-width: 860px) { .checkout {grid-template-columns: 1fr;} }
+.checkout__form {padding: 40px 48px; max-width: 620px; margin-left: auto; width: 100%;}
+.checkout__summary {background: $soft; padding: 40px 48px; border-left: 1px solid $line;}
+.checkout .co-h {font-size: 1.15rem; font-weight: 800; margin: 24px 0 12px;}
+.checkout .co-field {margin-bottom: 12px; label {display: block; font-size: .82rem; color: $muted; margin-bottom: 4px;} input, select {width: 100%; padding: 12px 14px; border: 1px solid #d6d6de; border-radius: 10px; font-size: .95rem;}}
+.checkout .co-row {display: grid; grid-template-columns: 1fr 1fr; gap: 12px;}
+.checkout .co-pay {border: 2px solid $purple; border-radius: 12px; padding: 16px; font-weight: 700; background: rgba(127,63,152,.04);}
+
+// checkout summary
+.co-freeship {background: #fff; border: 1px solid $line; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: .85rem;}
+.co-freeship__bar {height: 6px; background: $line; border-radius: 4px; margin-top: 8px; overflow: hidden; span {display: block; height: 100%; background: $purple; border-radius: 4px; transition: width .3s;}}
+.checkout .co-line {display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid $line;}
+.co-line__img {position: relative; flex-shrink: 0; img {width: 52px; height: 52px; border-radius: 8px; object-fit: cover; background: #fff;}}
+.co-line__qty {position: absolute; top: -7px; right: -7px; background: #555; color: #fff; min-width: 19px; height: 19px; border-radius: 10px; font-size: .68rem; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px;}
+.co-line__info {flex: 1; min-width: 0;} .co-line__title {font-weight: 600; font-size: .88rem; margin: 0;} .co-line__variant {color: $muted; font-size: .78rem;}
+.co-line__price {font-weight: 700; font-size: .88rem; white-space: nowrap;}
+.checkout .co-coupon {display: flex; gap: 8px; margin: 16px 0 4px; input {flex: 1; padding: 11px 13px; border: 1px solid #d6d6de; border-radius: 10px; font-size: .9rem;} button {padding: 0 18px; border: 1px solid $purple; background: #fff; color: $purple; border-radius: 10px; font-weight: 700; cursor: pointer;}}
+.checkout .co-sum {margin-top: 16px; border-top: 1px solid $line; padding-top: 14px;}
+.co-sum__row {display: flex; justify-content: space-between; font-size: .9rem; color: #4b5563; padding: 4px 0;}
+.co-sum__total {font-size: 1.15rem; font-weight: 800; color: $ink; margin-top: 6px;}
+@media (max-width: 860px) { .checkout__form {padding: 24px 18px;} .checkout__summary {padding: 24px 18px; border-left: none; border-top: 1px solid $line;} }

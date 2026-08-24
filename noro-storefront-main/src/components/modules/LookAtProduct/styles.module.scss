@@ -1,0 +1,660 @@
+@use 'src/styles/media' as query;
+@use 'src/styles/variables' as vars;
+
+.look {
+	padding: 0;
+	// Preklapa hero za 2px (ista boja na spoju) — uklanja hairline "šav" koji
+	// nastaje zbog subpixel zaokruživanja visina sekcija.
+	margin-top: -2px;
+
+	// (uklonjeno mrtvo `.look h1` pravilo — naslovi B1–B3 su sada h3 i stilizuju
+	// se kroz `&__item h3` niže; band naslov je h2 sa sopstvenim pravilom)
+
+	// Plava traka — ogromna bela tipografija kao Grüns "teamed up" sekcija:
+	// zlatni akcenat na prvoj reči, plutajući proizvodi.
+	// SEAM FIX: hero je sada jedini vlasnik ulaznog prelaza (belo → solid
+	// #2aa3e3 na svom dnu) — band NEMA ulaznu rampu: kreće FLAT #2aa3e3 od prve
+	// linije (ista boja na obe strane šava + -2px overlap = bez trake), pa
+	// blago tone ka #1e9ade do zone naslova (kontrast belog teksta: 3.1:1 na
+	// #1e9ade vs 2.6:1 na #2aa3e3 — ista azurna familija, monotono tamnije,
+	// ne pravi novu traku). Donji deo/izlaz ka power sekciji ostaje #1e9ade.
+	.band {
+		position: relative;
+		overflow: hidden;
+		background: linear-gradient(
+			180deg,
+			#2aa3e3 0%,
+			#2aa3e3 16px,
+			#29a1e2 44px,
+			#269fe1 72px,
+			#219cdf 100px,
+			#1e9ade 124px,
+			#1e9ade 100%
+		);
+		padding: 7.5rem vars.$container-padding 5rem;
+		text-align: center;
+
+		// h2 (bivši h1) — sva svojstva eksplicitna, računati stil identičan
+		h2 {
+			position: relative;
+			z-index: 1;
+			color: #ffffff;
+			font-weight: 800;
+			font-size: clamp(2.2rem, 4.8vw, 4rem);
+			line-height: 1.08;
+			letter-spacing: -1px;
+			margin: 0 auto 1.1rem;
+			max-width: 900px;
+			// SEAM FIX: naslov sedi na #1e9ade (3.1:1 za beli bold display tekst)
+			// + blago pojačana senka kao dodatno osiguranje čitkosti
+			text-shadow: 0 1px 3px rgba(9, 66, 104, 0.3);
+
+			em {
+				font-style: normal;
+				color: #ffffff;
+				background: #7f3f98;
+				display: inline-block;
+				padding: 0.02em 0.32em 0.08em;
+				border-radius: 0.28em;
+				transform: rotate(-1.2deg);
+			}
+		}
+
+		p {
+			position: relative;
+			z-index: 1;
+			color: #ffffff;
+			font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+			font-weight: 700;
+			line-height: 1.5;
+			max-width: 780px;
+			margin: 0 auto;
+			text-shadow: 0 1px 2px rgba(9, 66, 104, 0.28);
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			// SEAM FIX mobilni: isto — flat #2aa3e3 vrh, blago tonjenje ka
+			// #1e9ade do zone naslova (gornji padding 72px)
+			background: linear-gradient(
+				180deg,
+				#2aa3e3 0%,
+				#2aa3e3 10px,
+				#29a1e2 26px,
+				#269fe1 42px,
+				#219cdf 58px,
+				#1e9ade 72px,
+				#1e9ade 100%
+			);
+			padding: 4.5rem vars.$container-padding 3.2rem;
+
+			h2 {
+				font-size: 2rem;
+				margin-bottom: 0.8rem;
+			}
+
+			p {
+				font-size: 1rem;
+			}
+		}
+	}
+
+	// Plutajući omoti + slojevi u traci (samo desktop — na mobilnom smetaju)
+	.bandFloat1,
+	.bandFloat2,
+	.bandFloat3,
+	.bandFloat5,
+	.bandFloatR {
+		position: absolute;
+		z-index: 0;
+		pointer-events: none;
+		height: auto;
+		filter: drop-shadow(0 22px 28px rgba(0, 25, 50, 0.35));
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			display: none;
+		}
+	}
+
+	.bandFloat1 {
+		left: 4.5%;
+		top: 14%;
+		width: 185px;
+		transform: rotate(-12deg);
+	}
+
+	.bandFloat2 {
+		left: 12%;
+		bottom: 9%;
+		width: 130px;
+		transform: rotate(14deg);
+	}
+
+	.bandFloat3 {
+		right: 8%;
+		top: 10%;
+		width: 100px;
+		transform: rotate(-18deg);
+	}
+
+	// (.bandFloat4 uklonjen — instanca sa vidljivom tamnom pozadinom)
+
+	.bandFloat5 {
+		right: 17%;
+		bottom: 7%;
+		width: 125px;
+		transform: rotate(-9deg);
+	}
+
+	// (.bandFloat6 uklonjen — jedina instanca sa vidljivo odvojenom senkom na plavoj)
+
+	// Providne trakice — svi slojevi (desno-dole)
+	.bandFloatR {
+		right: 3%;
+		bottom: 8%;
+		width: 250px;
+		transform: rotate(9deg);
+	}
+
+	// "Moć disanja" — plava se ovde postepeno završava (kao Grüns "The Taste of").
+	// EXIT-FADE runda: izlaz je OGLEDALO ulaza — puna #1e9ade drži (fiksni px od
+	// dna, ne procenti visine), pa tonjenje #1e9ade→#2aa3e3 (obrnuti band
+	// shift), pa cosine-eased rampa #2aa3e3→belo. Luminansa raste monotono
+	// celim tokom; završni stop čisto belo (bez šava ka .rest).
+	// PRODUŽENE RAMPE +30%: fade zona 340→425px (shift 160 + cosine 255 + beli
+	// plato SKRAĆEN 20→10px, plava traje niže ka „Kako rade") — izlaz ≈ 340px.
+	.power {
+		background: linear-gradient(
+			180deg,
+			#1e9ade 0%,
+			#1e9ade calc(100% - 425px),
+			#219cdf calc(100% - 384px),
+			#269fe1 calc(100% - 343px),
+			#29a1e2 calc(100% - 306px),
+			#2aa3e3 calc(100% - 265px),
+			#2fa5e4 calc(100% - 240px),
+			#3eace6 calc(100% - 214px),
+			#56b6e9 calc(100% - 189px),
+			#74c3ed calc(100% - 163px),
+			#95d1f1 calc(100% - 138px),
+			#b5dff5 calc(100% - 112px),
+			#d3ecf9 calc(100% - 87px),
+			#ebf6fc calc(100% - 61px),
+			#fafdfe calc(100% - 36px),
+			#ffffff calc(100% - 10px),
+			#ffffff 100%
+		);
+		// Donji padding = fade zona (425px) + ~20px solid bafera ispod sadržaja
+		padding: 4.8rem vars.$container-padding 445px;
+		// -2px overlap (pojačan sa -1px): ni na fractional zoom-u ne može da se
+		// otvori procep ka bandu
+		margin-top: -2px;
+		text-align: center;
+
+		h2 {
+			color: #ffffff;
+			font-weight: 800;
+			font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+			line-height: 1.12;
+			letter-spacing: -0.8px;
+			margin: 0 0 1.05rem;
+			text-shadow: 0 1px 2px rgba(9, 66, 104, 0.25);
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			// Mobilno ogledalo ulaza. PRODUŽENE RAMPE +30%: fade zona 280→355px
+			// (shift 130 + cosine 215 + beli plato 10) — izmereni izlaz ≈ 280px
+			padding: 3.2rem vars.$container-padding 375px;
+			background: linear-gradient(
+				180deg,
+				#1e9ade 0%,
+				#1e9ade calc(100% - 355px),
+				#219cdf calc(100% - 322px),
+				#269fe1 calc(100% - 289px),
+				#29a1e2 calc(100% - 257px),
+				#2aa3e3 calc(100% - 225px),
+				#2fa5e4 calc(100% - 204px),
+				#3eace6 calc(100% - 182px),
+				#56b6e9 calc(100% - 161px),
+				#74c3ed calc(100% - 139px),
+				#95d1f1 calc(100% - 118px),
+				#b5dff5 calc(100% - 96px),
+				#d3ecf9 calc(100% - 75px),
+				#ebf6fc calc(100% - 53px),
+				#fafdfe calc(100% - 32px),
+				#ffffff calc(100% - 10px),
+				#ffffff 100%
+			);
+		}
+	}
+
+	.powerSub {
+		color: #ffffff;
+		font-size: 1.08rem;
+		font-weight: 600;
+		line-height: 1.55;
+		max-width: 640px;
+		margin: 0 auto;
+		text-shadow: 0 1px 2px rgba(9, 66, 104, 0.3);
+	}
+
+	.powerGrid {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		gap: 2.2rem;
+		align-items: center;
+		max-width: 1140px;
+		margin: 3rem auto 0;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			display: flex;
+			flex-direction: column;
+			gap: 1.9rem;
+			margin-top: 2.1rem;
+		}
+	}
+
+	.powerCol {
+		display: grid;
+		gap: 2.6rem;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			display: contents;
+		}
+	}
+
+	.powerItem {
+		max-width: 360px;
+		margin: 0 auto;
+
+		h3 {
+			color: #ffffff;
+			font-size: 1.22rem;
+			font-weight: 700;
+			margin: 0 0 0.45rem;
+			text-shadow: 0 1px 2px rgba(9, 66, 104, 0.28);
+		}
+
+		p {
+			// Svetlija azurna pozadina: puna neprozirnost + minimalna senka
+			// (0.88 alpha je na #1e9ade padala ispod praga čitljivosti)
+			color: rgba(255, 255, 255, 0.97);
+			font-size: 0.98rem;
+			line-height: 1.6;
+			margin: 0;
+			text-shadow: 0 1px 2px rgba(9, 66, 104, 0.3);
+		}
+	}
+
+	.powerIcon {
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		background: #7f3f98;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin: 0 auto 0.85rem;
+		box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 8px 18px rgba(2, 30, 60, 0.3);
+	}
+
+	.powerImg {
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			order: -1;
+		}
+
+		img {
+			width: min(430px, 31vw);
+			height: auto;
+			border-radius: 28px;
+			box-shadow: 0 38px 80px rgba(1, 22, 46, 0.52), 0 14px 30px rgba(1, 22, 46, 0.35);
+
+			@include query.media('screen', '<breakpoint-lg-tablet') {
+				width: 290px;
+				border-radius: 20px;
+				box-shadow: 0 26px 54px rgba(1, 22, 46, 0.5), 0 10px 22px rgba(1, 22, 46, 0.32);
+			}
+		}
+	}
+
+	// Sadržaj sekcije nastavlja na beloj; bez donjeg paddinga — razmak ka
+	// sekciji utisaka daju padding koraka + gornji padding Trust sekcije
+	.rest {
+		background: #ffffff;
+		// PRODUŽENE RAMPE +30%: gornji padding 0.6→0.3rem — beli pojas između
+		// kraja fade-a i „Kako Noro trakice rade?" kraći (plava „traje niže")
+		padding: 0.3rem vars.$container-padding 0;
+		// -2px overlap: procep ka power sekciji bi pokazao azurni base coat
+		// wrappera — overlap ga sprečava na svim zoom nivoima
+		margin-top: -2px;
+	}
+
+	.wrapper {
+		max-width: 1024px;
+		display: grid;
+		gap: 1rem;
+		margin: 0 auto;
+	}
+
+	// Benefit blokovi (Grüns "Modern Living" stil): veliki navy naslovi, slike
+	// u zaobljenim karticama, check-bulleti za "-" linije.
+	&__container {
+		display: grid;
+		gap: 4.2rem;
+		padding: 0.75rem 0 1rem;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			gap: 3rem;
+			padding: 0.5rem 0 0.5rem;
+		}
+	}
+
+	&__section {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 3.2rem;
+		align-items: center;
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+
+		&__reverse {
+			div:first-child {
+				@include query.media('screen', '<breakpoint-lg-tablet') {
+					order: 1;
+				}
+			}
+
+			div:last-child {
+				@include query.media('screen', '<breakpoint-lg-tablet') {
+					order: 0;
+				}
+			}
+		}
+	}
+
+	&__item {
+		height: min-content;
+		margin: auto 0;
+
+		// h3 (bivši h1 — SEO: jedini h1 na LP-u je Hero); ista svojstva
+		h3 {
+			text-transform: none;
+			font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+			font-weight: 800;
+			color: #0d2956;
+			letter-spacing: -0.5px;
+			margin-bottom: 1.1rem;
+			text-align: left;
+			line-height: 1.2;
+		}
+
+		button {
+			margin-top: 1.5rem;
+		}
+	}
+
+	.blockText {
+		text-align: left;
+
+		p {
+			font-size: 1.02rem;
+			line-height: 1.7;
+			color: rgba(13, 41, 86, 0.8);
+			margin: 0 0 0.9rem;
+
+			&:last-child {
+				margin-bottom: 0;
+			}
+		}
+	}
+
+	.blockList {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 0.9rem;
+		display: grid;
+		gap: 0.7rem;
+
+		li {
+			display: flex;
+			align-items: flex-start;
+			gap: 0.6rem;
+
+			svg {
+				flex-shrink: 0;
+				margin-top: 2px;
+			}
+
+			span {
+				font-size: 1rem;
+				font-weight: 600;
+				line-height: 1.5;
+				color: #0d2956;
+			}
+		}
+	}
+
+	.blockImgCard {
+		border-radius: 26px;
+		overflow: hidden;
+		background: linear-gradient(160deg, #eaf4fc 0%, #d7ebf8 100%);
+		box-shadow: 0 18px 40px rgba(2, 42, 74, 0.12);
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		@include query.media('screen', '<breakpoint-lg-tablet') {
+			border-radius: 18px;
+		}
+	}
+}
+
+// "Kako se koristi?" — 3 koraka sa ilustracijama u zaobljenim karticama,
+// isprekidani konektori između koraka i red statistika ispod. Bez panela/boksa:
+// sekcija stoji direktno na beloj pozadini stranice, normalno iznad sekcije
+// utisaka (bez preklopa — Trust više nema kompenzacioni gornji padding).
+.steps {
+	margin: 3rem 0 0;
+	// BUILD 2: donji padding (posle stats reda) = gornjem — bilo je zbijeno
+	// (2.6rem) uz sekciju utisaka ispod
+	padding: 3rem 2rem;
+	background: #ffffff;
+	text-align: center;
+
+	@media (max-width: 700px) {
+		margin: 2rem 0 0;
+		padding: 2.2rem 1.1rem;
+	}
+}
+
+// Full-bleed traka za marquee unutar ograničenog wrappera.
+// LP varijanta trake (ne dira shop PDP): svetlija pozadina i više unutrašnjeg
+// prostora oko reda — FLAT, bez senke i hairline ivica (VIZUELNA runda).
+.tcBleed {
+	margin: 3.4rem calc(50% - 50vw) 0;
+
+	:global(section.tc-bare) {
+		background: rgba(3, 98, 154, 0.06);
+		padding: 48px 0;
+	}
+
+	@media (max-width: 700px) {
+		margin-top: 2.2rem;
+
+		:global(section.tc-bare) {
+			padding: 34px 0;
+		}
+	}
+}
+
+.stepsTitle {
+	color: #0d2956;
+	font-weight: 800;
+	font-size: clamp(1.65rem, 2.9vw, 2.35rem);
+	letter-spacing: -0.5px;
+	line-height: 1.15;
+	margin: 0 0 0.55rem;
+}
+
+.stepsSub {
+	color: rgba(13, 41, 86, 0.7);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.5;
+	margin: 0 auto;
+	max-width: 560px;
+}
+
+.stepsGrid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 2.6rem;
+	max-width: 1000px;
+	margin: 2.5rem auto 0;
+
+	@media (max-width: 700px) {
+		grid-template-columns: 1fr;
+		gap: 2rem;
+		margin-top: 1.7rem;
+		max-width: 400px;
+	}
+}
+
+.stepCard {
+	position: relative;
+
+	h3 {
+		color: #0d2956;
+		font-size: 1.14rem;
+		font-weight: 700;
+		margin: 0.95rem 0 0.4rem;
+	}
+
+	p {
+		color: rgba(13, 41, 86, 0.72);
+		font-size: 0.95rem;
+		line-height: 1.55;
+		margin: 0;
+		max-width: 270px;
+		margin-inline: auto;
+	}
+
+	// Isprekidani konektor ka sledećem koraku (samo desktop)
+	&:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		top: 64px;
+		right: calc(-1.3rem - 34px);
+		width: 68px;
+		border-top: 2.5px dashed rgba(13, 41, 86, 0.28);
+
+		@media (max-width: 700px) {
+			display: none;
+		}
+	}
+}
+
+// Ilustracija koraka (korisnikove kako-X slike) u zaobljenoj kartici
+.stepImgWrap {
+	position: relative;
+	display: block;
+	width: 132px;
+	height: 132px;
+	margin: 0 auto;
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 24px;
+		box-shadow: 0 14px 30px rgba(2, 62, 108, 0.22);
+	}
+}
+
+.stepNum {
+	position: absolute;
+	top: -8px;
+	right: -8px;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: #0d2956;
+	color: #ffffff;
+	font-size: 0.82rem;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	// Prsten prati pozadinu sekcije (bila panel #eef6fb, sada čisto belo)
+	box-shadow: 0 0 0 3px #ffffff;
+}
+
+.stepsStats {
+	display: flex;
+	justify-content: center;
+	align-items: stretch;
+	gap: 0;
+	margin-top: 2.6rem;
+
+	@media (max-width: 700px) {
+		margin-top: 2rem;
+	}
+}
+
+.stepsStat {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 0 2.2rem;
+
+	&:not(:first-child) {
+		border-left: 1px solid rgba(13, 41, 86, 0.16);
+	}
+
+	strong {
+		color: #7f3f98;
+		font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+		font-weight: 800;
+		line-height: 1.1;
+	}
+
+	span {
+		color: rgba(13, 41, 86, 0.65);
+		font-size: 0.85rem;
+		font-weight: 600;
+	}
+
+	@media (max-width: 700px) {
+		padding: 0 0.9rem;
+
+		strong {
+			font-size: 1.15rem;
+		}
+
+		span {
+			font-size: 0.68rem;
+		}
+	}
+}
+
+@keyframes powerFloat {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(-12px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.look .powerImg img {
+		animation: none;
+	}
+}

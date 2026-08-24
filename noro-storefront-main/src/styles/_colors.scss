@@ -1,0 +1,94 @@
+:root {
+	--background: #ffffff;
+	--text-light: #ffffff;
+	--text-dark: #121212;
+	--text-secondary: #5a5a65;
+	--primary: #00629A;
+	--secondary: #2b2b2b;
+	--warning-box: #fdf4e9;
+
+	// By Element
+	--input-border: #d1d5db;
+	--focus: #00629A;
+	--choice: #00629A;
+
+	/* NORO NEXT DESIGN TOKENS */
+	--nn-brand-primary: #00629A;
+	--nn-brand-primary-hover: #004d7a;
+	--nn-brand-purple: #7F3F98;
+	--nn-brand-gradient: linear-gradient(135deg, #00629A 0%, #7F3F98 100%);
+	--nn-brand-gradient-hover: linear-gradient(135deg, #005282 0%, #6d3482 100%);
+
+	/* Surfaces */
+	--nn-surface-light: #ffffff;
+	--nn-surface-dark: #0f1115;
+	--nn-surface-dark-elevated: #1a1d24;
+	--nn-surface-elevated: #fbfaf9;
+	--nn-surface-muted: #f4f4f6;
+	--nn-surface-card: #ffffff;
+
+	/* Text */
+	--nn-text-primary: #121212;
+	--nn-text-secondary: #5a5a65;
+	--nn-text-muted: #8e8e9a;
+	--nn-text-inverse: #ffffff;
+	--nn-text-inverse-secondary: rgba(255, 255, 255, 0.75);
+
+	/* Borders */
+	--nn-border: #e8e8ed;
+	--nn-border-subtle: #f0f0f4;
+	--nn-border-dark: #26282e;
+	--nn-border-accent: rgba(0, 98, 154, 0.25);
+
+	/* Feedback */
+	--nn-success: #16a34a;
+	--nn-warning: #f59e0b;
+	--nn-error: #ef4444;
+
+	/* Spacing Scale */
+	--nn-space-1: 4px;
+	--nn-space-2: 8px;
+	--nn-space-3: 12px;
+	--nn-space-4: 16px;
+	--nn-space-5: 20px;
+	--nn-space-6: 24px;
+	--nn-space-8: 32px;
+	--nn-space-10: 40px;
+	--nn-space-12: 48px;
+	--nn-space-16: 64px;
+	--nn-space-20: 80px;
+	--nn-space-24: 96px;
+	--nn-space-32: 128px;
+
+	/* Layout Gutters & Widths */
+	--nn-gutter-mobile: 16px;
+	--nn-gutter-tablet: 24px;
+	--nn-gutter-desktop: 40px;
+	--nn-content-width: 1280px;
+	--nn-content-width-wide: 1440px;
+	--nn-content-width-reading: 720px;
+
+	/* Radii */
+	--nn-radius-xs: 4px;
+	--nn-radius-sm: 8px;
+	--nn-radius-md: 12px;
+	--nn-radius-lg: 16px;
+	--nn-radius-xl: 24px;
+	--nn-radius-2xl: 32px;
+	--nn-radius-full: 9999px;
+
+	/* Shadows */
+	--nn-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+	--nn-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+	--nn-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
+	--nn-shadow-xl: 0 24px 64px rgba(0, 0, 0, 0.12);
+
+	/* Typography */
+	--nn-font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+	--nn-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+	/* Transitions */
+	--nn-transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+	--nn-transition-base: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+	--nn-transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
