@@ -178,8 +178,7 @@ most need a payment method. Everything in Phase 1 is built and tested against
 ### B1 · Vercel
 
 1. Create the project from this repository.
-2. **Root Directory must be `noro-storefront-main`** — the application is not at
-   the repository root.
+2. **Root Directory stays empty** — the application is at the repository root.
 3. Node version: 24.x, matching [`.nvmrc`](../../.nvmrc).
 4. Add the production domains `noro.rs` and, when ready, `noro.eu`.
 5. Set `NEXT_PUBLIC_CRM_API_URL` **per environment**. Production and preview must

@@ -5,11 +5,6 @@ on:
     branches: [main, master]
   pull_request:
 
-# The Next.js application lives in a subdirectory of the repository.
-defaults:
-  run:
-    working-directory: noro-storefront-main
-
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -28,9 +23,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: noro-storefront-main/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: noro-storefront-main/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run typecheck
 
@@ -41,9 +36,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: noro-storefront-main/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: noro-storefront-main/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run lint
 
@@ -57,9 +52,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: noro-storefront-main/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: noro-storefront-main/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run test:run
 
@@ -70,9 +65,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: noro-storefront-main/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: noro-storefront-main/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       # Regenerate from the schema. If the committed migrations already describe it,
       # nothing is written. `< /dev/null` so that a prompt drizzle-kit cannot resolve
@@ -94,9 +89,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: noro-storefront-main/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: noro-storefront-main/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run build
 
@@ -111,9 +106,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: noro-storefront-main/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: noro-storefront-main/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run test:e2e:install
       - run: npm run test:e2e
@@ -123,7 +118,7 @@ jobs:
         if: failure()
         with:
           name: playwright-traces
-          path: noro-storefront-main/test-results/
+          path: test-results/
           retention-days: 7
 
   audit:
@@ -133,9 +128,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version-file: noro-storefront-main/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: noro-storefront-main/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       # Advisory only: a new upstream advisory should not block an unrelated PR.
       - run: npm audit --audit-level=high || true

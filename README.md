@@ -178,10 +178,8 @@ slug had nothing left to express.
 
 ## Deployment notes
 
-This application lives in the `noro-storefront-main/` subdirectory of the
-repository, so the Vercel project's **Root Directory** must be set to
-`noro-storefront-main`. CI workflows at the repository root set their
-`working-directory` accordingly.
+The application lives at the repository root, so the Vercel project's
+**Root Directory** should stay empty (repository root).
 
 [`.vercelignore`](.vercelignore) keeps `_source/` (35.6 MB of reference
 captures) and `docs/` out of the deployed bundle.
