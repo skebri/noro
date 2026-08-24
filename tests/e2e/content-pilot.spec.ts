@@ -63,30 +63,24 @@ test.describe('server rendering', () => {
 });
 
 /**
- * CRM endpoints the browser is still allowed to call from a migrated page, and why.
+ * The browser never talks to the CRM.
  *
- * Both come from `NoroLayout`, the shared storefront frame, through `useShop()` — the announcement
- * bar, navigation and footer copy live in the CRM's `content_global` blob and are fetched after
- * hydration. `NoroLayout` is also mounted by every unmigrated Pages Router route, so making its
- * data server-provided is the layout migration, not this one.
- *
- * Listing them rather than loosening the assertion is the point. `shop/page` — the content this
- * route exists to render — must never appear, and a *new* endpoint appearing means something else
- * started fetching from the browser. When the layout migrates, this list empties and the test that
- * notices is right here.
+ * Every storefront read and write goes through the storefront's own `/api/v1/shop/*` routes,
+ * which reach the CRM server-side through the adapter. `NoroLayout` still fetches the shop
+ * configuration after hydration for the announcement bar, navigation and footer — but from
+ * `/api/v1/shop/resolve`, on this origin. A request to a `/public/storefront/` path, or to any
+ * `crm.` host, from the browser means a component reintroduced the direct path.
  */
-const KNOWN_BROWSER_CRM_ENDPOINTS = ['/public/storefront/shop/resolve', '/public/storefront/shop/catalog'];
-
 test.describe('CRM traffic from the browser', () => {
-	for (const path of ['/pages/uslovi-poslovanja', '/pages/nasa-prica-noro']) {
-		test(`${path} does not fetch its content from the browser`, async ({page}) => {
+	for (const path of ['/pages/uslovi-poslovanja', '/pages/nasa-prica-noro', '/', '/collections/shop']) {
+		test(`${path} makes no request to the CRM from the browser`, async ({page}) => {
 			const crmRequests: string[] = [];
+			const storefrontApi: string[] = [];
 
 			page.on('request', request => {
-				const url = request.url();
-				if (url.includes('/public/storefront/') || /(^|\.)crm\./.test(new URL(url).hostname)) {
-					crmRequests.push(new URL(url).pathname);
-				}
+				const url = new URL(request.url());
+				if (url.pathname.includes('/public/storefront/') || /(^|\.)crm\./.test(url.hostname)) crmRequests.push(url.pathname);
+				if (url.pathname.startsWith('/api/v1/shop/')) storefrontApi.push(url.pathname);
 			});
 
 			await page.goto(path);
@@ -94,13 +88,11 @@ test.describe('CRM traffic from the browser', () => {
 			// exactly what this is looking for, so waiting for the network to settle is the point.
 			await page.waitForLoadState('networkidle');
 
-			const unexpected = crmRequests.filter(pathname => !KNOWN_BROWSER_CRM_ENDPOINTS.includes(pathname));
-
 			// Named in the failure message: a bare count says nothing about which component
 			// reintroduced the fetch.
-			expect(unexpected, `unexpected CRM calls from the browser:\n${unexpected.join('\n')}`).toEqual([]);
-			// The specific regression this route was migrated to fix.
-			expect(crmRequests).not.toContain('/public/storefront/shop/page');
+			expect(crmRequests, `CRM calls from the browser:\n${crmRequests.join('\n')}`).toEqual([]);
+			// The frame's configuration still loads — through the storefront API.
+			expect(storefrontApi).toContain('/api/v1/shop/resolve');
 		});
 	}
 });

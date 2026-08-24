@@ -13,7 +13,6 @@ env:
   # Placeholder values so env validation passes in CI. Real values are only
   # needed for jobs that talk to a live CRM, which none of these do.
   CRM_API_URL: http://localhost:3001/api
-  NEXT_PUBLIC_CRM_API_URL: http://localhost:3001/api
 
 jobs:
   typecheck:

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {useState} from 'react';
 import {useCart} from '@/lib/cart';
+import {trackAddedToCart} from '@/lib/shopTrack';
 import {formatAmount as money} from '@/modules/pricing';
 
 export type ProductCardVariant = 'standard' | 'featured' | 'compact' | 'bundle' | 'soldOut';
@@ -70,17 +71,19 @@ export default function ProductCard({
 		e.stopPropagation();
 		if (isSoldOut) return;
 
-		cart.add({
+		const added = {
 			handle: p.handle,
 			title: p.title || p.name,
-			image: p.image,
+			image: p.image ?? null,
 			variantId: null,
 			variantName: null,
 			qty: 1,
-			unitPrice: p.price,
-			compareAt: p.compareAt,
-			type: p.type,
-		});
+			quoted: p.price,
+			compareAt: p.compareAt ?? null,
+			type: p.type ?? (isBundle ? 'bundle' : 'simple'),
+		};
+		cart.add(added);
+		trackAddedToCart(added, {lines: [...cart.lines, added], subtotal: cart.subtotal + p.price});
 
 		setAdded(true);
 		setTimeout(() => setAdded(false), 1800);

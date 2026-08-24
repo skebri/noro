@@ -6,18 +6,21 @@ import NoroLayout from '@/components/noro/NoroLayout';
 import {getPost, formatDate} from '@/lib/blog';
 import {shopBlog} from '@/lib/crmPublic';
 import {sanitizeCmsHtml} from '@/lib/sanitize';
+import SeoHead, {canonicalUrl} from '@/components/shop/SeoHead';
 
 export default function BlogArticle() {
 	const {slug} = useRouter().query;
 	const s = String(slug || '');
 	const fallback = getPost(s);
 	const [post, setPost] = useState<any>(null);
+	const [fetched, setFetched] = useState<'pending' | 'live' | 'failed'>('pending');
 
 	useEffect(() => {
 		if (!s) return;
 		let on = true;
 		setPost(null);
-		shopBlog({slug: 'noro-rs', handle: s}).then(d => {if (on && d?.post) setPost(d.post);}).catch(() => {});
+		setFetched('pending');
+		shopBlog({handle: s}).then(d => {if (on) setFetched(d?.post ? 'live' : 'failed'); if (on && d?.post) setPost(d.post);}).catch(() => {if (on) setFetched('failed');});
 		return () => {on = false;};
 	}, [s]);
 
@@ -30,7 +33,18 @@ export default function BlogArticle() {
 
 	return (
 		<NoroLayout>
-			<Head><title>{`${title} – Noro Srbija`}</title></Head>
+			<Head>
+				<title>{`${title} – Noro Srbija`}</title>
+				{(post?.seo_desc || fallback?.excerpt) && <meta name="description" content={post?.seo_desc || fallback?.excerpt} key="description" />}
+			</Head>
+			<SeoHead
+				path={`/blogs/noro-blog/${s}`}
+				title={title}
+				description={post?.seo_desc || fallback?.excerpt || ''}
+				image={post?.image_url || null}
+				type="article"
+				jsonLd={s ? {'@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, datePublished: post?.published_at || undefined, author: {'@type': 'Organization', name: 'Noro'}, publisher: {'@type': 'Organization', name: 'Noro Srbija'}, mainEntityOfPage: canonicalUrl(`/blogs/noro-blog/${s}`), image: post?.image_url || undefined} : undefined}
+			/>
 			<article className="art">
 				<Link href="/blogs/noro-blog" className="art-back">← Nazad na blog</Link>
 				<h1 className="art-h">{title}</h1>
@@ -42,7 +56,9 @@ export default function BlogArticle() {
 					) : (
 						<>
 							{fallback?.excerpt && <p className="art-lead">{fallback.excerpt}</p>}
-							<p className="art-ph">Učitavanje članka…</p>
+							{fetched === 'failed'
+								? <p className="art-ph">Ceo članak trenutno nije dostupan. Pokušaj ponovo za koji minut ili nas kontaktiraj na podrska@noro.rs.</p>
+								: <p className="art-ph" aria-busy="true">Učitavanje članka…</p>}
 						</>
 					)}
 				</div>

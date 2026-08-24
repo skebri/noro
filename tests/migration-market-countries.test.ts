@@ -1,10 +1,16 @@
 import {eq, sql} from 'drizzle-orm';
-import {afterEach, describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import {countries, marketCountries, markets} from '@/server/db/schema';
 
 import {seedMarkets} from '../scripts/seed-markets';
 import {createTestDatabase, migrationStatements, rejection, type TestDatabase} from './support/database';
+
+// Unlike the other database suites, every test here boots its own PGlite instance and
+// replays the migrations over it (a legacy-shaped database cannot be shared). That is
+// 3–4 s per test on a two-core machine, and with the rest of the suite running in
+// parallel it crosses the 5 s default — a false failure of the correctness gate.
+vi.setConfig({testTimeout: 30_000});
 
 /**
  * The data migration, against rows that exist in the old shape.

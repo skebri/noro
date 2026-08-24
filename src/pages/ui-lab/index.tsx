@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import styles from './UiLab.module.scss';
@@ -94,6 +94,8 @@ export default function UiLab() {
 			<Head>
 				<title>NORO NEXT — UI Lab Design Environment</title>
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+				{/* Internal design-system reference; never a search result. */}
+				<meta name="robots" content="noindex, nofollow" />
 			</Head>
 			<ShopFonts />
 
@@ -120,7 +122,7 @@ export default function UiLab() {
 							<button
 								key={tab.id}
 								className={`${styles.tabBtn} ${activeTab === tab.id ? styles.activeTab : ''}`}
-								onClick={() => setActiveTab(tab.id as any)}
+								onClick={() => setActiveTab(tab.id as typeof activeTab)}
 							>
 								{tab.label}
 							</button>

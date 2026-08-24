@@ -55,6 +55,8 @@ const trackingSchema = z
 		tiktok_pixel: z.string().nullish(),
 		ga4_id: z.string().nullish(),
 		gtm_id: z.string().nullish(),
+		/** Klaviyo public site id. Not sent by the CRM today; `NEXT_PUBLIC_KLAVIYO_COMPANY_ID` is the fallback. */
+		klaviyo_company_id: z.string().nullish(),
 	})
 	.nullish();
 

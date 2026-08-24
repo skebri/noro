@@ -4,13 +4,14 @@ import Link from 'next/link';
 import NoroLayout from '@/components/noro/NoroLayout';
 import {BLOG_POSTS, formatDate} from '@/lib/blog';
 import {shopBlog} from '@/lib/crmPublic';
+import SeoHead from '@/components/shop/SeoHead';
 
 export default function BlogIndex() {
 	// CRM CMS is the source of truth; static list is the offline fallback.
 	const [posts, setPosts] = useState(BLOG_POSTS.map(p => ({...p, image: null as string | null})));
 	useEffect(() => {
 		let on = true;
-		shopBlog({slug: 'noro-rs'}).then(d => {
+		shopBlog().then(d => {
 			if (!on || !d?.posts?.length) return;
 			setPosts(d.posts.map((p: any) => {
 				const fallback = BLOG_POSTS.find(b => b.slug === p.handle);
@@ -22,7 +23,11 @@ export default function BlogIndex() {
 
 	return (
 		<NoroLayout>
-			<Head><title>NORO - BLOG – Noro Srbija</title></Head>
+			<Head>
+				<title>NORO - BLOG – Noro Srbija</title>
+				<meta name="description" content="Noro blog: saveti o disanju, snu i fokusu, i kako Noro proizvodi pomažu." key="description" />
+			</Head>
+			<SeoHead path="/blogs/noro-blog" title="NORO - BLOG" description="Noro blog: saveti o disanju, snu i fokusu, i kako Noro proizvodi pomažu." />
 			<div className="blog">
 				<h1 className="blog-h">NORO - BLOG</h1>
 				<div className="blog-list">

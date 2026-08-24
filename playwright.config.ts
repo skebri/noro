@@ -66,11 +66,9 @@ export default defineConfig({
 			stdout: 'pipe',
 			stderr: 'pipe',
 			env: {
+				// The only CRM base there is: every browser call goes through the storefront's
+				// own `/api/v1/shop/*` routes, which reach the CRM server-side through this URL.
 				CRM_API_URL: crmURL,
-				// The browser half of the storefront still talks to the CRM directly on the routes
-				// that have not migrated yet. Pointed at the stub too, so a stray call is visible
-				// in the stub's log rather than reaching a real host.
-				NEXT_PUBLIC_CRM_API_URL: crmURL,
 			},
 		},
 	],

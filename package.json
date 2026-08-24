@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -p 3005",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint . --max-warnings 148",
+    "lint": "eslint . --max-warnings 137",
     "lint:fix": "eslint . --fix",
     "test": "vitest",
     "test:run": "vitest run",

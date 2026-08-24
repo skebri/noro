@@ -86,7 +86,8 @@ export function useTyUpsells(oid: string, onOrderUpdate: (o: TyOrder) => void): 
 	const accept = async (offer: TyUpsellOffer) => {
 		if (busy != null) return;
 		setBusy(offer.offer_id);
-		const r = await applyTyUpsell(oid, offer.offer_id);
+		// Stable per order+offer: a double click or a retry after a timeout cannot apply it twice.
+		const r = await applyTyUpsell(oid, offer.offer_id, `upsell:${oid}:${offer.offer_id}`);
 		setBusy(null);
 		if (r.ok) {
 			if (r.order) { saveTyOrder(r.order); onOrderUpdate(r.order); }

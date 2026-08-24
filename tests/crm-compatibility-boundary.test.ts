@@ -190,20 +190,24 @@ describe('CRM location is runtime configuration', () => {
 		expect(readers.sort()).toEqual([join('server', 'env.ts'), join('server', 'integrations', 'crm', 'client.ts')]);
 	});
 
-	it('configures the surviving browser-side CRM base at build time rather than hardcoding it', () => {
-		// A pre-existing transitional path, recorded rather than asserted away: `crmPublic.ts`
-		// still lets a Client Component call the CRM directly, so the CRM's origin is public.
-		// That is a P0 on the debt list and it is not this phase's to remove — what this phase
-		// must guarantee is that the *new* server adapter did not add a second one. The check
-		// below pins the browser path to exactly one module and to configuration.
+	it('gives the browser no CRM base URL at all', () => {
+		// The browser talks to the storefront's own `/api/v1/shop/*` routes, which forward to
+		// the CRM through the server adapter. A `NEXT_PUBLIC_` CRM URL would reintroduce the
+		// direct path — unauthenticated, unvalidated and with the CRM origin in the bundle.
 		const publicReaders = ALL_SOURCES.filter(path => /NEXT_PUBLIC_CRM_API_URL/.test(readCode(path))).map(path =>
 			relative(SRC, path),
 		);
-		expect(publicReaders.sort()).toEqual([join('lib', 'env.public.ts')]);
+		expect(publicReaders).toEqual([]);
+	});
 
-		const publicEnvSource = readCode(join(SRC, 'lib', 'env.public.ts'));
-		expect(publicEnvSource).toMatch(/process\.env\.NEXT_PUBLIC_CRM_API_URL/);
-		expect(publicEnvSource).not.toMatch(/noro\.[a-z]+/i);
+	it('reaches the CRM public API paths only from the server adapter and its routes', () => {
+		// `/public/storefront/` is the CRM's URL space. Components and browser-side libraries
+		// must not know it: the storefront API is what they call.
+		const offenders = [...within('components'), ...within('lib'), ...within('pages')]
+			.filter(path => !path.endsWith('.test.ts') && !path.endsWith('.test.tsx'))
+			.filter(path => /\/public\/storefront\//.test(readCode(path)))
+			.map(path => relative(ROOT, path));
+		expect(offenders).toEqual([]);
 	});
 });
 

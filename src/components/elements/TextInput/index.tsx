@@ -32,7 +32,17 @@ const TextInput = <TFormValues extends Record<string, unknown>>(props: TextInput
 				.join(' ')
 				.trim()}
 		>
-			<input id={name} disabled={isDisabled} {...register?.(name, rules)} {...inputProps} />
+			{/* The funnel's inputs are placeholder-styled by design; the placeholder doubles as the
+			    accessible name so a screen reader announces the field, and it clears the moment
+			    the customer types. An explicit `aria-label` still wins. */}
+			<input
+				id={name}
+				disabled={isDisabled}
+				aria-label={inputProps['aria-label'] ?? (typeof inputProps.placeholder === 'string' ? inputProps.placeholder : undefined)}
+				aria-invalid={errorMessage ? true : undefined}
+				{...register?.(name, rules)}
+				{...inputProps}
+			/>
 			{description && <div className={classes.description}>{description}</div>}
 			{errorMessage && <div className={classes.error}>{errorMessage}</div>}
 		</div>

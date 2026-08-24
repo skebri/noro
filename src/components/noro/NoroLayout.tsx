@@ -15,7 +15,24 @@ import ShopTracking from '@/components/shop/ShopTracking';
 import ShopFonts from '@/components/shop/ShopFonts';
 import NoroCartDrawer from './NoroCartDrawer';
 
-const LOGO = 'https://noro.rs/cdn/shop/files/noro-logo-boje.svg';
+// Served locally rather than hotlinked from the Shopify CDN: the header must not depend on
+// the platform this storefront replaces staying online.
+const LOGO = '/images/shop/global/noro-logo-boje.svg';
+
+/**
+ * CRM-supplied navigation and footer links are rendered as `href`s. A link is content an
+ * operator edits, not code, so it gets the same treatment as CMS HTML: only same-site paths
+ * and http(s)/mailto/tel destinations pass; anything else (a `javascript:` URL, a `data:` URL)
+ * falls back to the homepage rather than becoming click-to-execute markup in the site chrome.
+ */
+export function safeHref(href: unknown, fallback = '/'): string {
+	if (typeof href !== 'string') return fallback;
+	const v = href.trim();
+	if (!v) return fallback;
+	if (v.startsWith('/') && !v.startsWith('//')) return v;
+	if (v.startsWith('#')) return v;
+	return /^(https?:\/\/|mailto:|tel:)/i.test(v) ? v : fallback;
+}
 const FOOT_LOGO = '/images/shop/global/noro-logo-beli.svg';
 const PAYMENTS_IMG = '/images/shop/global/payments.svg';
 const ANNOUNCE = 'NAUČNO DOKAZANO | #1 PO KVALITETU';
@@ -116,7 +133,7 @@ export default function NoroLayout({children}: {children: React.ReactNode}) {
 
 			{/* Sticky Header */}
 			<header className="noro-header">
-				<button className="noro-burger" aria-label="Meni" onClick={() => setMenu(true)}>
+				<button type="button" className="noro-burger" aria-label="Otvori meni" aria-expanded={menu} aria-controls="noro-mobile-menu" onClick={() => setMenu(true)}>
 					<span /><span />
 				</button>
 				<Link href="/" className="noro-logo">
@@ -124,31 +141,30 @@ export default function NoroLayout({children}: {children: React.ReactNode}) {
 				</Link>
 				<nav className="noro-nav">
 					{nav.map(n => (
-						<Link key={n.href + n.label} href={n.href} className="noro-nav__item">
+						<Link key={n.href + n.label} href={safeHref(n.href)} className="noro-nav__item">
 							{n.label}
 						</Link>
 					))}
 				</nav>
-				<button className="noro-cart" aria-label="Korpa" onClick={() => cart.setOpen(true)}>
+				<button type="button" className="noro-cart" aria-label={count > 0 ? `Korpa, ${count} ${count === 1 ? 'proizvod' : 'proizvoda'}` : 'Korpa, prazna'} onClick={() => cart.setOpen(true)}>
 					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 						<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
 						<path d="M3 6h18" />
 						<path d="M16 10a4 4 0 0 1-8 0" />
 					</svg>
-					<span className="sr-only">Ukupno: {count}</span>
-					{count > 0 && <span className="noro-cart-badge">{count}</span>}
+					{count > 0 && <span className="noro-cart-badge" aria-hidden="true">{count}</span>}
 				</button>
 			</header>
 
 			{/* Mobile Drawer */}
-			<div className={`noro-drawer ${menu ? 'on' : ''}`}>
+			<div id="noro-mobile-menu" className={`noro-drawer ${menu ? 'on' : ''}`} aria-hidden={!menu} inert={!menu} role="dialog" aria-modal={menu} aria-label="Meni">
 				<div className="noro-drawer__head">
 					<span className="noro-drawer__logo">NORO</span>
-					<button className="noro-drawer-x" aria-label="Zatvori meni" onClick={() => setMenu(false)}>✕</button>
+					<button type="button" className="noro-drawer-x" aria-label="Zatvori meni" onClick={() => setMenu(false)}>✕</button>
 				</div>
 				<nav className="noro-drawer__nav">
 					{nav.map(n => (
-						<Link key={n.href + n.label} href={n.href} onClick={() => setMenu(false)}>
+						<Link key={n.href + n.label} href={safeHref(n.href)} onClick={() => setMenu(false)}>
 							{n.label}
 						</Link>
 					))}
@@ -167,7 +183,7 @@ export default function NoroLayout({children}: {children: React.ReactNode}) {
 							{socials.map(s => {
 								const d = SOCIAL_ICONS[(s.network || '').toLowerCase()];
 								return (
-									<a key={s.network + s.href} href={s.href} target="_blank" rel="noreferrer" aria-label={s.network}>
+									<a key={s.network + s.href} href={safeHref(s.href)} target="_blank" rel="noreferrer" aria-label={s.network}>
 										{d ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d={d}/></svg> : <span>{(s.network || '?').slice(0, 1)}</span>}
 									</a>
 								);
@@ -184,13 +200,15 @@ export default function NoroLayout({children}: {children: React.ReactNode}) {
 					</div>
 					{cols.map(col => (
 						<div key={col.title} className={`noro-foot-col ${acc === col.title ? 'open' : ''}`}>
-							<h4 onClick={() => setAcc(acc === col.title ? null : col.title)}>
-								{col.title}
-								<span className="noro-acc-ic">{acc === col.title ? '−' : '+'}</span>
+							<h4>
+								<button type="button" className="noro-acc-btn" aria-expanded={acc === col.title} aria-controls={`foot-${col.title.replace(/\W+/g, '-')}`} onClick={() => setAcc(acc === col.title ? null : col.title)}>
+									{col.title}
+									<span className="noro-acc-ic" aria-hidden="true">{acc === col.title ? '−' : '+'}</span>
+								</button>
 							</h4>
-							<div className="noro-foot-links">
+							<div className="noro-foot-links" id={`foot-${col.title.replace(/\W+/g, '-')}`}>
 								{col.links.map(i => (
-									<Link key={i.href + i.label} href={i.href} className={i.mobileOnly ? 'only-mobile' : ''}>
+									<Link key={i.href + i.label} href={safeHref(i.href)} className={i.mobileOnly ? 'only-mobile' : ''}>
 										{i.label}
 									</Link>
 								))}
@@ -473,6 +491,17 @@ export default function NoroLayout({children}: {children: React.ReactNode}) {
 					color: #ffffff;
 				}
 				.noro-acc-ic { display: none; }
+				.noro-acc-btn {
+					all: unset;
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					width: 100%;
+					font: inherit;
+					color: inherit;
+					cursor: default;
+				}
+				.noro-acc-btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
 				.noro-foot-links {
 					display: flex;
 					flex-direction: column;
@@ -527,12 +556,10 @@ export default function NoroLayout({children}: {children: React.ReactNode}) {
 						border-top: 1px solid rgba(255, 255, 255, 0.12);
 					}
 					.noro-foot-col h4 {
-						padding: 16px 0;
+						padding: 0;
 						margin: 0;
-						display: flex;
-						justify-content: space-between;
-						cursor: pointer;
 					}
+					.noro-acc-btn { padding: 16px 0; cursor: pointer; }
 					.noro-acc-ic { display: inline; }
 					.noro-foot-links {
 						display: none;

@@ -1,30 +1,35 @@
-import {useEffect, useState} from 'react';
+import {useEffect} from 'react';
 import Head from 'next/head';
 import {orderProducts} from '@/lib/products';
 import NoroLayout from '@/components/noro/NoroLayout';
 import ProductCard from '@/components/noro/ProductCard';
 import IgFeed from '@/components/noro/sections/IgFeed';
+import SeoHead from '@/components/shop/SeoHead';
+import {useCatalog} from '@/lib/useCatalog';
 import {useShop} from '@/lib/useShop';
+import {track} from '@/lib/shopTrack';
 import {SHOPLISTA_CONTENT} from '@/lib/shopListaContent';
-import {CRM_PUBLIC_BASE} from '@/lib/env.public';
 
 const HERO = '/images/shop/lista/bojkovic-noro-shop-stranica.jpg';
 const LOGO = '/images/shop/lista/noro-logo-beli.svg';
 
 export default function CollectionShop() {
-	const [products, setProducts] = useState<any[]>([]);
+	// CRM catalog with the static catalog as the outage fallback (one source with the homepage
+	// grid and the cart), and a skeleton while the first answer is pending.
+	const {products, status} = useCatalog();
 	// Hero copy iz CRM resolve (shop_content('shop-lista')) sa 1:1 fallbackom.
 	const shop = useShop();
 	const c = shop?.content_shoplista;
 	const hero = c?.hero || SHOPLISTA_CONTENT.hero;
 	const seo = c?.seo || SHOPLISTA_CONTENT.seo;
 
-	useEffect(() => {
-		fetch(`${CRM_PUBLIC_BASE}/public/storefront/shop/catalog?slug=noro-rs&market=RS`, {cache: 'no-store'})
-			.then(r => r.ok ? r.json() : null).then(d => setProducts(d?.products || [])).catch(() => {});
-	}, []);
-
 	const ordered = [...orderProducts(products.filter(p => p.type !== 'bundle')), ...orderProducts(products.filter(p => p.type === 'bundle'))];
+
+	useEffect(() => {
+		if (status === 'loading' || !ordered.length) return;
+		track('view_collection', {list_name: 'Shop', currency: shop?.market?.currency ?? 'RSD', items: ordered.map(p => ({id: p.handle, name: p.title, price: p.price, quantity: 1}))});
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [status]);
 
 	return (
 		<NoroLayout>
@@ -33,20 +38,30 @@ export default function CollectionShop() {
 				{/* Živo NEMA meta description na ovoj strani — pregazi homepage/_app
 				    default preko istog key-a (prazan content). */}
 				<meta name="description" content={seo.description || ''} key="description" />
-				<link rel="canonical" href="https://noro.rs/collections/shop" />
 			</Head>
+			<SeoHead path="/collections/shop" title={seo.title} description={seo.description || ''} />
 			<section className="sh-hero">
 				<div className="sh-hero-inner">
-					<h2 className="sh-hero-title">{hero.title}<br/>{hero.titleLine2}</h2>
+					<h1 className="sh-hero-title">{hero.title}<br/>{hero.titleLine2}</h1>
 					<div className="sh-hero-line" />
 					<div className="sh-hero-sub"><img src={LOGO} alt="Noro" /><span>{hero.subtitle}</span></div>
 				</div>
 			</section>
 
 			<div className="sh-grid-wrap">
-				<div className="sh-grid">
-					{ordered.map(p => <ProductCard key={p.handle} p={p} />)}
-				</div>
+				{status === 'loading' && (
+					<div className="sh-grid" aria-busy="true" aria-label="Učitavanje proizvoda">
+						{Array.from({length: 8}).map((_, i) => <div className="sh-skel" key={i} />)}
+					</div>
+				)}
+				{status !== 'loading' && ordered.length > 0 && (
+					<div className="sh-grid">
+						{ordered.map(p => <ProductCard key={p.handle} p={p} />)}
+					</div>
+				)}
+				{status !== 'loading' && ordered.length === 0 && (
+					<p className="sh-empty">Trenutno nema dostupnih proizvoda. Pokušaj ponovo za koji minut.</p>
+				)}
 			</div>
 
 			<IgFeed shop />
@@ -61,6 +76,9 @@ export default function CollectionShop() {
 				.sh-hero-sub span{font-weight:400;font-size:14px;white-space:nowrap;color:#f4f4f4}
 				.sh-grid-wrap{max-width:1128px;margin:0 auto;padding:28px 16px 60px}
 				.sh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+				.sh-skel{aspect-ratio:3/4;border-radius:16px;background:linear-gradient(90deg,#f1f1f1 25%,#e6e6e6 50%,#f1f1f1 75%);background-size:200% 100%;animation:sh-shimmer 1.4s infinite}
+				.sh-empty{text-align:center;color:#666;padding:40px 16px}
+				@keyframes sh-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 				@media(min-width:901px){
 					.sh-hero{min-height:340px}
 					.sh-hero-inner{padding:0 40px}

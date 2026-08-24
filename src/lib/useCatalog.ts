@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
-import {CRM_PUBLIC_BASE} from './crmPublic';
+import {shopCatalog} from './crmPublic';
+import {isSellableHandle, STATIC_CATALOG} from './products';
 
 // CRM katalog vraća Shopify CDN URL-ove slika; svih 8 kataloških slika je staged
 // lokalno (public/images/shop/home). Mapiramo po imenu fajla — whitelist, da
@@ -16,14 +17,43 @@ export function localizeCatalogImage(url?: string | null): string | undefined {
 	return LOCAL_CATALOG_IMAGES.has(file) ? `/images/shop/home/${file}` : url;
 }
 
-// Shared client-side catalog fetch (products with prices from CRM).
-export function useCatalog() {
-	const [products, setProducts] = useState<any[]>([]);
+export type CatalogStatus = 'loading' | 'live' | 'fallback';
+
+// One in-flight fetch and one cached answer per page load: the homepage grid, the bundle grid
+// and the cart drawer all read the catalog, and each used to issue its own request.
+let cache: any[] | null = null;
+let inflight: Promise<any[] | null> | null = null;
+
+async function loadCatalog(): Promise<any[] | null> {
+	const d = await shopCatalog();
+	if (!d?.products) return null;
+	// Only products the storefront can actually sell: a handle without a product page would
+	// link a card to a 404. A CRM product that is not in `PRODUCTS` is reported by the sitemap
+	// audit rather than silently listed.
+	cache = (d.products as any[])
+		.filter(p => isSellableHandle(p.handle))
+		.map(p => ({...p, image: localizeCatalogImage(p.image)}));
+	return cache;
+}
+
+/**
+ * The catalog with CRM prices, falling back to the static catalog when the CRM cannot be
+ * reached — so a CRM outage degrades to yesterday's prices rather than an empty shop.
+ * `status` lets a page show a skeleton while the first answer is pending.
+ */
+export function useCatalog(): {products: any[]; status: CatalogStatus} {
+	const [state, setState] = useState<{products: any[]; status: CatalogStatus}>(() =>
+		cache ? {products: cache, status: 'live'} : {products: [], status: 'loading'},
+	);
 	useEffect(() => {
-		fetch(`${CRM_PUBLIC_BASE}/public/storefront/shop/catalog?slug=noro-rs&market=RS`, {cache: 'no-store'})
-			.then(r => r.ok ? r.json() : null)
-			.then(d => setProducts((d?.products || []).map((p: any) => ({...p, image: localizeCatalogImage(p.image)}))))
-			.catch(() => {});
+		if (cache) { setState({products: cache, status: 'live'}); return; }
+		if (!inflight) inflight = loadCatalog().finally(() => { inflight = null; });
+		let alive = true;
+		inflight.then(products => {
+			if (!alive) return;
+			setState(products ? {products, status: 'live'} : {products: STATIC_CATALOG, status: 'fallback'});
+		});
+		return () => { alive = false; };
 	}, []);
-	return products;
+	return state;
 }

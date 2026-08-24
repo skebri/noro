@@ -23,7 +23,7 @@ import {PDP_DEEP_CONTENT, type PdpDeepBundleContent} from '@/lib/pdpDeepBundleCo
 import {PDP_ULTRA_CONTENT, type PdpUltraBundleContent} from '@/lib/pdpUltraBundleContent';
 import {shopProduct} from '@/lib/crmPublic';
 import {formatAmount as money} from '@/modules/pricing';
-import {track} from '@/lib/shopTrack';
+import {trackAddedToCart, trackViewedProduct} from '@/lib/shopTrack';
 import NoroLayout from '@/components/noro/NoroLayout';
 import VideoCarousel from '@/components/noro/sections/VideoCarousel';
 import WhyLove from '@/components/noro/sections/WhyLove';
@@ -646,7 +646,7 @@ export default function PdpProduct({cfg: cfgIn}: {cfg: ProductCfg}) {
 	const bn = sl || fo || de || ul;
 	const cfg = mt ? mt.cfg : (dr ? dr.cfg : (ep ? ep.cfg : (bn ? bn.cfg : cfgIn)));
 
-	const variants = mergeServerPricing(cfg.variants, server);
+	const variants = mergeServerPricing(cfg.variants, server, shop?.market?.free_shipping_threshold ?? null);
 	const v = variants[Math.min(sel, variants.length - 1)];
 	const opts = mt ? mt.buy.options : (dr ? dr.buy.options : (ep?.buy.options ?? bn?.buy.options));
 
@@ -658,20 +658,36 @@ export default function PdpProduct({cfg: cfgIn}: {cfg: ProductCfg}) {
 
 	useEffect(() => {
 		let on = true;
-		shopProduct({slug: 'noro-rs', market: 'RS', handle: cfg.handle}).then(d => {if (on && d?.product) setServer(d.product);}).catch(() => {});
-		track('view_product', {value: cfg.variants[0].price, currency: 'RSD', content_name: cfg.name, items: [{id: cfg.handle, name: cfg.name, price: cfg.variants[0].price, quantity: 1}]});
+		// The view event carries the price the customer is shown once the CRM has answered, and
+		// the static price when it has not; either way it is fired exactly once per product.
+		shopProduct({handle: cfg.handle})
+			.then(d => {
+				if (!on) return;
+				if (d?.product) setServer(d.product);
+				const shown = mergeServerPricing(cfg.variants, d?.product ?? null)[0]!;
+				trackViewedProduct({handle: cfg.handle, name: cfg.name, price: shown.price, compareAt: shown.compare ?? null, image: cfg.image});
+			})
+			.catch(() => {});
 		return () => {on = false;};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [cfg.handle]);
 
 	// A pack is qty × the product (server prices exact-qty tiers authoritatively);
-	// bundles are one line that explodes into components at intake.
+	// bundles are one line that explodes into components at intake. The line carries the pack
+	// price as quoted and the tier table the buy box showed, so the cart can step between
+	// offers without inventing a price for a quantity nobody priced.
 	const addToCart = () => {
 		const qty = cfg.isBundle ? 1 : v.pack;
 		let variantName = opts ? opts[Math.min(sel, opts.length - 1)].title : (variants.length > 1 ? v.title : null);
 		// Boja se bira SAMO na opciji 1 (earplugs); dopiši je uz naziv varijante za korpu.
 		if (buyColors && sel === 0 && activeColor) variantName = variantName ? `${variantName} — ${activeColor}` : activeColor;
-		cart.add({handle: cfg.handle, title: cfg.name, image: cfg.image, variantId: null, variantName, qty, unitPrice: v.price / qty, compareAt: v.compare != null ? v.compare / qty : null, type: cfg.isBundle ? 'bundle' : 'simple'});
-		track('add_to_cart', {value: v.price, currency: 'RSD', content_name: cfg.name, items: [{id: cfg.handle, name: cfg.name, price: v.price / qty, quantity: qty}]});
+		const added = {
+			handle: cfg.handle, title: cfg.name, image: cfg.image, variantId: null, variantName, qty,
+			quoted: v.price, compareAt: v.compare != null ? v.compare / qty : null, type: cfg.isBundle ? 'bundle' : 'simple',
+			offer: {pack: v.pack, tiers: variants.map(t => ({qty: cfg.isBundle ? 1 : t.pack, price: t.price, compare: t.compare ?? null, label: t.title}))},
+		};
+		cart.add(added);
+		trackAddedToCart(added, {lines: [...cart.lines, added], subtotal: cart.subtotal + v.price});
 	};
 	const scrollToBuy = (e: React.MouseEvent) => {e.preventDefault(); document.getElementById('izaberite')?.scrollIntoView({behavior: 'smooth', block: 'center'});};
 
@@ -805,6 +821,7 @@ export default function PdpProduct({cfg: cfgIn}: {cfg: ProductCfg}) {
 					<div className="buy-box">
 						<h2 className="buy-h">{buyTitle}</h2>
 						{buySub && <p className="buy-sub">{buySub}</p>}
+						<div role="radiogroup" aria-label={buyTitle}>
 						{variants.map((opt, i) => {
 							const label = opts ? opts[Math.min(i, opts.length - 1)] : null;
 							const ribbon = label ? label.ribbon : opt.ribbon;
@@ -812,7 +829,19 @@ export default function PdpProduct({cfg: cfgIn}: {cfg: ProductCfg}) {
 							const badge = label ? label.badge : opt.badge;
 							const ship = label ? label.ship : opt.ship;
 							return (
-								<div key={opt.pack} className={`opt ${i === sel ? 'on' : ''}`} onClick={() => setSel(i)}>
+								<div
+									key={opt.pack}
+									className={`opt ${i === sel ? 'on' : ''}`}
+									role="radio"
+									aria-checked={i === sel}
+									tabIndex={i === sel ? 0 : -1}
+									onClick={() => setSel(i)}
+									onKeyDown={e => {
+										if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setSel(i); }
+										if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setSel(Math.min(i + 1, variants.length - 1)); }
+										if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setSel(Math.max(i - 1, 0)); }
+									}}
+								>
 									{ribbon && <span className="opt-ribbon">{ribbon}{cfg.variantThumbs && <span className="opt-ribbon-fold" />}</span>}
 									<div className="opt-thumb">
 										{cfg.variantThumbs
@@ -826,8 +855,8 @@ export default function PdpProduct({cfg: cfgIn}: {cfg: ProductCfg}) {
 										{/* Selektor boje (Bež/Crna) — SAMO opcija 1 (i===0), i to kad je izabrana. */}
 										{buyColors && i === 0 && i === sel && (
 											<div className="opt-color" onClick={(e) => e.stopPropagation()}>
-												<label className="opt-color-l">{cfg.buyColorLabel || 'Boja'}</label>
-												<select className="opt-color-s" value={activeColor ?? buyColors[0]} onChange={(e) => setColor(e.target.value)}>
+												<label className="opt-color-l" htmlFor={`opt-color-${cfg.handle}`}>{cfg.buyColorLabel || 'Boja'}</label>
+												<select id={`opt-color-${cfg.handle}`} className="opt-color-s" value={activeColor ?? buyColors[0]} onChange={(e) => setColor(e.target.value)}>
 													{buyColors.map(cl => <option key={cl} value={cl}>{cl}</option>)}
 												</select>
 											</div>
@@ -840,11 +869,12 @@ export default function PdpProduct({cfg: cfgIn}: {cfg: ProductCfg}) {
 								</div>
 							);
 						})}
-						<button className="btn btn-buy" onClick={addToCart}>
+						</div>
+						<button type="button" className="btn btn-buy" onClick={addToCart}>
 							{buyCta}
 							{cfg.buyStyle !== 'small' && (cfg.buyBlue
-								? <span className="btn-cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></span>
-								: <span>🛒</span>)}
+								? <span className="btn-cart" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></span>
+								: <span aria-hidden="true">🛒</span>)}
 						</button>
 					</div>
 				</section>
@@ -855,7 +885,7 @@ export default function PdpProduct({cfg: cfgIn}: {cfg: ProductCfg}) {
 				{/* STICKY ATC */}
 				<div className="sticky-atc">
 					<div className="sa-info"><div className="sa-title">{stickyTitle}</div><div className="sa-prices">{v.compare && <span className="sa-was">{money(v.compare)}</span>} <span className="sa-now">{money(v.price)}</span></div></div>
-					<button className="sa-btn" onClick={addToCart}>{stickyCta}</button>
+					<button type="button" className="sa-btn" onClick={addToCart}>{stickyCta}</button>
 				</div>
 			</div>
 

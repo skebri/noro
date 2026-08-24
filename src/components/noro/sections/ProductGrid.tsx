@@ -1,87 +1,12 @@
-import {orderProducts, SHOP_ORDER} from '@/lib/products';
+import {orderProducts, STATIC_CATALOG} from '@/lib/products';
 import ProductCard from '@/components/noro/ProductCard';
 import {useCatalog} from '@/lib/useCatalog';
 
-const STATIC_FALLBACK_PRODUCTS = [
-	{
-		handle: 'noro-trakice-za-disanje',
-		title: 'Noro Trakice',
-		image: '/images/shop/home/noro-trakice-product-image.jpg',
-		price: 1990,
-		compareAt: 2490,
-		badge: '#1 BESTSELLER',
-		proposition: 'Instant olakšanje disanja i 80% više kiseonika',
-	},
-	{
-		handle: 'noro-mouth-tape',
-		title: 'Noro Mouth Tape',
-		image: '/images/shop/home/noro-mouth-tape-product-image.jpg',
-		price: 1990,
-		compareAt: 2500,
-		badge: 'TOP IZBOR ZA SAN',
-		proposition: 'Kvalitetan san, duboka REM faza i stop hrkanju',
-	},
-	{
-		handle: 'noro-drops',
-		title: 'Noro Drops',
-		image: '/images/shop/home/noro-drops-slika_38b23d96-33ae-42de-8043-fc0183cbeea9.jpg',
-		price: 1990,
-		compareAt: 3000,
-		badge: 'NOVA FORMULA',
-		proposition: 'Instant fokus i bistriji um za 3 sekunde',
-	},
-	{
-		handle: 'noro-earplugs',
-		title: 'Noro Ear Plugs',
-		image: '/images/shop/home/noro-earplugs-product.png',
-		price: 2190,
-		compareAt: 2500,
-		badge: 'PREMIUM ZAŠTITA',
-		proposition: 'Miran san i premium zaštita sluha (-25dB)',
-	},
-	{
-		handle: 'noro-sleep-bundle',
-		title: 'Noro Sleep Bundle',
-		image: '/images/shop/home/sleep-bundle.jpg',
-		price: 2690,
-		compareAt: 5000,
-		badge: 'UŠTEDI 46%',
-		isBundle: true,
-		proposition: 'Trakice za Nos + Mouth Tape za savršen san',
-	},
-	{
-		handle: 'noro-fokus-bundle',
-		title: 'Noro Fokus Bundle',
-		image: '/images/shop/home/noro-fokus.jpg',
-		price: 3490,
-		compareAt: 5500,
-		badge: 'UŠTEDI 36%',
-		isBundle: true,
-		proposition: 'Trakice za Nos + Noro Drops za fokus',
-	},
-	{
-		handle: 'noro-deep-sleep-bundle',
-		title: 'Deep Sleep Bundle',
-		image: '/images/shop/home/bundle2.jpg',
-		price: 4690,
-		badge: 'KOMPLETAN SET',
-		isBundle: true,
-		proposition: 'Trakice + Mouth Tape + EarPlugs za regeneraciju',
-	},
-	{
-		handle: 'noro-ultimate-focus-bundle',
-		title: 'Ultra Focus Bundle',
-		image: '/images/shop/home/bundle1.jpg',
-		price: 4590,
-		badge: 'ULTRA PAKET',
-		isBundle: true,
-		proposition: 'Trakice + Mouth Tape + Drops za ultra fokus',
-	},
-];
-
 export default function ProductGrid() {
-	const catalog = useCatalog();
-	const products = catalog.length ? orderProducts(catalog) : STATIC_FALLBACK_PRODUCTS;
+	// CRM prices when available, the static catalog otherwise — one source (lib/products) for
+	// the homepage grid, the shop list and the cart, so a card can never disagree with its PDP.
+	const {products: catalog, status} = useCatalog();
+	const products = status === 'loading' ? STATIC_CATALOG : orderProducts(catalog);
 
 	return (
 		<section className="pg">

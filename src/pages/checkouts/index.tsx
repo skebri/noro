@@ -6,13 +6,15 @@ import {submitOrder, priceCart, recordAbandoned} from '@/lib/crmPublic';
 import {formatAmount} from '@/modules/pricing';
 import {newIdempotencyKey} from '@/lib/idempotency';
 import {useCart} from '@/lib/cart';
+import {klaviyoIdentify} from '@/lib/klaviyo';
+import {unitPriceFor} from '@/lib/offers';
 import {BUNDLE_COMPONENTS} from '@/lib/products';
 import {useShop} from '@/lib/useShop';
-import {getAttribution, track} from '@/lib/shopTrack';
+import {getAttribution, landingPageUrl, trackStartedCheckout} from '@/lib/shopTrack';
 import ShopTracking from '@/components/shop/ShopTracking';
 import ShopFonts from '@/components/shop/ShopFonts';
+import SeoHead from '@/components/shop/SeoHead';
 
-const SLUG = 'noro-rs', MARKET = 'RS';
 // Checkout header logo: jednobojni ljubičasti „noro" (živi Shopify checkout), NE gradijentni.
 const LOGO = '/files/logo_x320.jpg';
 // The checkout is the one surface that puts the currency code first, matching the live
@@ -27,6 +29,7 @@ export default function Checkout() {
 	const [coupon, setCoupon] = useState('');
 	const [applied, setApplied] = useState('');
 	const [priced, setPriced] = useState<any>(null);
+	const [priceError, setPriceError] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [err, setErr] = useState('');
 	const [sumOpen, setSumOpen] = useState(false);
@@ -34,40 +37,54 @@ export default function Checkout() {
 	const idempotencyKey = useRef<string | null>(null);
 	const set = (k: string, v: any) => setF(s => ({...s, [k]: v}));
 
-	// Identity and quantity only — never a price. The CRM prices every line from
-	// its own catalog, exactly as it already does for landing-page orders, which
-	// post to this same endpoint with no amounts at all. Sending `unit_price` from
-	// the browser meant an attacker could name their own price by editing one
-	// unauthenticated request.
+	// Identity and quantity only — never a price. The storefront API forwards these to the
+	// CRM, which prices every line from its own catalog, exactly as it already does for
+	// landing-page orders. A price in this payload is refused by the server.
 	const items = cart.lines.map(l => ({handle: l.handle, variant_id: l.variantId || null, qty: l.qty}));
+	const currency = priced?.currency || shop?.market?.currency || 'RSD';
 
+	// Once per checkout visit with a non-empty cart. The tracking layer buffers the event
+	// until the pixels have loaded, so a direct landing on this page is not lost.
+	const startedFor = useRef('');
 	useEffect(() => {
-		if (!cart.lines.length) return;
-		track('begin_checkout', {value: cart.subtotal, currency: 'RSD', items: cart.lines.map(l => ({id: l.handle, name: l.title, price: l.unitPrice, quantity: l.qty}))});
+		if (!cart.lines.length || !cart.token || startedFor.current === cart.token) return;
+		startedFor.current = cart.token;
+		trackStartedCheckout({token: cart.token, lines: cart.lines, subtotal: cart.subtotal, currency});
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	}, [cart.token, cart.lines.length]);
 
 	const capture = () => {
 		if (!f.email && !f.phone) return;
-		recordAbandoned({token: cart.token, shop_slug: SLUG, market_code: MARKET, customer: {first_name: f.firstName, last_name: f.lastName, email: f.email, phone: f.phone}, items});
+		recordAbandoned({token: cart.token, customer: {first_name: f.firstName, last_name: f.lastName, email: f.email, phone: f.phone}, items});
+		// The abandoned-cart flow in Klaviyo needs an identified profile; the CRM's own
+		// abandoned-checkout event then lands on it.
+		klaviyoIdentify({email: f.email, phone: f.phone, firstName: f.firstName, lastName: f.lastName, city: f.city});
 	};
 	const reprice = useCallback(async (code: string) => {
 		if (!cart.lines.length) return;
-		setPriced(await priceCart({market_code: MARKET, coupon_code: code, items} as any));
-	}, [JSON.stringify(items)]);
-	useEffect(() => { reprice(applied); }, [reprice, applied]);
+		const result = await priceCart({coupon_code: code, items: cart.lines.map(l => ({handle: l.handle, variant_id: l.variantId || null, qty: l.qty}))});
+		setPriced(result && typeof result.total === 'number' ? result : null);
+		setPriceError(result === null);
+	}, [cart.lines]);
+	useEffect(() => { void reprice(applied); }, [reprice, applied]);
 
-	const subtotal = priced?.base ?? cart.subtotal;
-	const discount = priced?.discount ?? 0;
-	const shipping = priced?.shipping ?? 0;
+	// The server's total for a line, matched on product and quantity rather than position, so
+	// a stale answer never shows one product's price under another's name.
+	const serverLine = (l: typeof cart.lines[number]) => priced?.lines?.find((p: any) => p.handle === l.handle && p.qty === l.qty && String(p.variant_id ?? '') === String(l.variantId ?? ''));
+	const pricedMatches = !!priced && Array.isArray(priced.lines) && priced.lines.length === cart.lines.length && cart.lines.every(l => serverLine(l));
+	const live = pricedMatches ? priced : null;
+	const subtotal = live ? (live.base ?? live.subtotal ?? cart.subtotal) : cart.subtotal;
+	const discount = live?.discount ?? 0;
+	const shipping = live?.shipping ?? 0;
 	const hasAddr = !!f.city && !!f.address;
 	// Prikaz: „Ukupno" NE uključuje dostavu dok adresa nije uneta (živi Shopify). Server
 	// (price-cart) ostaje autoritativan za finalnu naplatu — ovo je samo šta korisnik VIDI.
-	const total = hasAddr ? (priced?.total ?? cart.subtotal) : (subtotal - discount);
+	const total = hasAddr ? (live?.total ?? cart.subtotal) : (subtotal - discount);
 	// Ukupna ušteda (compare-at zbir po liniji − subtotal) + kupon popust; za mobilnu traku.
-	const compareTotal = cart.lines.reduce((n, l) => n + ((l.compareAt && l.compareAt > l.unitPrice ? l.compareAt : l.unitPrice) * l.qty), 0);
+	const compareTotal = cart.subtotal + cart.savings;
 	const totalSavings = Math.max(0, compareTotal - subtotal) + discount;
-	const lineTotal = (i: number) => priced?.lines?.[i]?.line_total ?? (cart.lines[i].unitPrice * cart.lines[i].qty);
+	const lineTotal = (i: number) => serverLine(cart.lines[i]!)?.line_total ?? cart.lines[i]!.quoted;
+	const couponError = live?.couponError ?? live?.coupon_error ?? null;
 
 	const submit = async (e: any) => {
 		e.preventDefault();
@@ -82,27 +99,32 @@ export default function Checkout() {
 		if (!idempotencyKey.current) idempotencyKey.current = newIdempotencyKey();
 		try {
 			const res = await submitOrder({
-				shop_slug: SLUG, source: 'shop', market_code: MARKET, coupon_code: applied || undefined,
+				source: 'shop', coupon_code: applied || undefined,
 				companyName: f.companyName, cart_token: cart.token,
-				attribution: getAttribution(), landing_page_url: typeof window !== 'undefined' ? window.location.origin : '',
+				attribution: getAttribution(), landing_page_url: landingPageUrl(),
 				customer: {first_name: f.firstName, last_name: f.lastName, email: f.email, phone: f.phone, address: f.address, postal_code: f.postal, zip: f.postal, city: f.city},
 				items,
 			}, idempotencyKey.current);
 			idempotencyKey.current = null;
+			klaviyoIdentify({email: f.email, phone: f.phone, firstName: f.firstName, lastName: f.lastName, city: f.city, country: 'RS'});
 			// Hand the order to the thank-you page for the Purchase event (deduped
 			// with server CAPI via event_id = internal order id).
-			try {sessionStorage.setItem('noro_last_order', JSON.stringify({id: res.internal_order_id, total: res.total ?? total, currency: res.currency || 'RSD', items: res.items || cart.lines.map(l => ({id: l.handle, name: l.title, price: l.unitPrice, quantity: l.qty}))}));} catch {}
+			try {sessionStorage.setItem('noro_last_order', JSON.stringify({id: res.internal_order_id, total: res.total ?? total, currency: res.currency || currency, items: res.items || cart.lines.map(l => ({id: l.handle, name: l.title, price: unitPriceFor(l.quoted, l.qty), quantity: l.qty}))}));} catch {}
 			// Puni podaci za Shopify-style prikaz potvrde (adresa, stavke, iznosi).
 			try {sessionStorage.setItem('noro_ty_order', JSON.stringify({
 				oid: res.internal_order_id || '', firstName: f.firstName, lastName: f.lastName,
 				email: f.email, phone: f.phone, address: f.address, city: f.city, zip: f.postal, country: 'Serbia',
-				currency: res.currency || 'RSD',
+				currency: res.currency || currency,
 				items: cart.lines.map((l, i) => ({title: l.variantName ? `${l.title} — ${l.variantName}` : l.title, qty: l.qty, lineTotal: lineTotal(i), image: l.image || null})),
 				subtotal, shipping, discount, total: res.total ?? total,
 			}));} catch {}
 			cart.clear();
 			router.push(`/checkouts/thank-you?oid=${encodeURIComponent(res.internal_order_id || '')}`);
-		} catch (e: any) { setErr(e.message || 'Greška'); } finally { submitting.current = false; setBusy(false); }
+		} catch (e: any) {
+			// The idempotency key is kept: a retry of this same attempt must be recognised by the
+			// server as the same order, not create a second one.
+			setErr(e?.message || 'Porudžbina nije prošla. Pokušaj ponovo.');
+		} finally { submitting.current = false; setBusy(false); }
 	};
 
 	if (cart.lines.length === 0) {
@@ -117,7 +139,9 @@ export default function Checkout() {
 		);
 	}
 
-	const Summary = ({mobile}: {mobile?: boolean}) => (
+	// A render function rather than a nested component: a component defined inside render is
+	// recreated every render and would remount its inputs, dropping the coupon field's focus.
+	const summary = (mobile?: boolean) => (
 		<div className={`co-sumbody ${mobile ? 'is-mobile' : ''} ${sumOpen || !mobile ? 'open' : ''}`}>
 			{cart.lines.map((l, i) => (
 				<div className="co-lineblock" key={i}>
@@ -139,11 +163,13 @@ export default function Checkout() {
 				</div>
 			))}
 			<div className="co-coupon">
-				<input placeholder="Kod za popust" value={coupon} onChange={e => setCoupon(e.target.value)} />
+				<label htmlFor={mobile ? 'co-coupon-m' : 'co-coupon'} className="sr-only">Kod za popust</label>
+				<input id={mobile ? 'co-coupon-m' : 'co-coupon'} placeholder="Kod za popust" value={coupon} onChange={e => setCoupon(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); setApplied(coupon.trim()); } }} autoComplete="off" />
 				<button type="button" onClick={() => setApplied(coupon.trim())} disabled={!coupon.trim()}>Primeni</button>
 			</div>
-			{priced?.couponError && <div className="co-cerr">{priced.couponError}</div>}
-			{priced?.coupon && <div className="co-cok">Kupon „{priced.coupon.code}" primenjen ✓</div>}
+			{couponError && <div className="co-cerr" role="alert">{couponError}</div>}
+			{live?.coupon && !couponError && <div className="co-cok">Kupon „{live.coupon.code}&ldquo; primenjen ✓</div>}
+			{priceError && <div className="co-cerr" role="status">Cene nisu potvrđene sa servera — konačan iznos će biti potvrđen pri naručivanju.</div>}
 			<div className="co-totals">
 				<div className="co-trow"><span>Cena sa PDV-om.</span><span>{rsd(subtotal)}</span></div>
 				{discount > 0 && <div className="co-trow co-disc"><span>Popust</span><span>− {rsd(discount)}</span></div>}
@@ -156,6 +182,7 @@ export default function Checkout() {
 	return (
 		<>
 			<Head><title>Plaćanje - Noro Srbija</title></Head>
+			<SeoHead path="/checkouts" noindex />
 			<ShopFonts />
 			<ShopTracking tracking={shop?.tracking} />
 			<header className="co-top">
@@ -173,27 +200,28 @@ export default function Checkout() {
 							<b>{rsd(total)}</b>
 						</span>
 					</button>
-					{sumOpen && <Summary mobile />}
+					{sumOpen && summary(true)}
 				</div>
 
-				<form className="co-main" onSubmit={submit}>
+				<form className="co-main" onSubmit={submit} aria-labelledby="co-title">
+					<h1 id="co-title" className="sr-only">Plaćanje</h1>
 					<h2 className="co-h">Kontakt informacije</h2>
-					<div className="co-field co-help"><input type="email" placeholder="Email - ⚠️ PAŽLJIVO UPISATI" value={f.email} onChange={e => set('email', e.target.value)} onBlur={capture} required /><span className="co-help-i" aria-hidden="true">?</span></div>
+					<div className="co-field co-help"><label htmlFor="co-email" className="sr-only">Email</label><input id="co-email" name="email" autoComplete="email" type="email" placeholder="Email - ⚠️ PAŽLJIVO UPISATI" value={f.email} onChange={e => set('email', e.target.value)} onBlur={capture} required /><span className="co-help-i" aria-hidden="true">?</span></div>
 
 					<h2 className="co-h">Dostava</h2>
 					<div className="co-field co-select"><label>Država/Region</label><select disabled><option>Serbia</option></select></div>
 					<div className="co-2">
-						<div className="co-field"><input placeholder="Ime" value={f.firstName} onChange={e => set('firstName', e.target.value)} required /></div>
-						<div className="co-field"><input placeholder="Prezime" value={f.lastName} onChange={e => set('lastName', e.target.value)} required /></div>
+						<div className="co-field"><label htmlFor="co-first" className="sr-only">Ime</label><input id="co-first" name="given-name" autoComplete="given-name" placeholder="Ime" value={f.firstName} onChange={e => set('firstName', e.target.value)} required /></div>
+						<div className="co-field"><label htmlFor="co-last" className="sr-only">Prezime</label><input id="co-last" name="family-name" autoComplete="family-name" placeholder="Prezime" value={f.lastName} onChange={e => set('lastName', e.target.value)} required /></div>
 					</div>
-					<div className="co-field"><input placeholder="Adresa, ulica i broj" value={f.address} onChange={e => set('address', e.target.value)} required /></div>
+					<div className="co-field"><label htmlFor="co-address" className="sr-only">Adresa, ulica i broj</label><input id="co-address" name="street-address" autoComplete="street-address" placeholder="Adresa, ulica i broj" value={f.address} onChange={e => set('address', e.target.value)} required /></div>
 					<div className="co-2">
-						<div className="co-field"><input placeholder="Poštanski broj" value={f.postal} onChange={e => set('postal', e.target.value)} /></div>
-						<div className="co-field"><input placeholder="Grad" value={f.city} onChange={e => set('city', e.target.value)} onBlur={() => reprice(applied)} required /></div>
+						<div className="co-field"><label htmlFor="co-postal" className="sr-only">Poštanski broj</label><input id="co-postal" name="postal-code" autoComplete="postal-code" inputMode="numeric" placeholder="Poštanski broj" value={f.postal} onChange={e => set('postal', e.target.value)} /></div>
+						<div className="co-field"><label htmlFor="co-city" className="sr-only">Grad</label><input id="co-city" name="city" autoComplete="address-level2" placeholder="Grad" value={f.city} onChange={e => set('city', e.target.value)} onBlur={() => reprice(applied)} required /></div>
 					</div>
-					<div className="co-field co-help"><input placeholder="Kontakt telefon - ⚠️ PAŽLJIVO UPISATI" value={f.phone} onChange={e => set('phone', e.target.value)} onBlur={capture} required /><span className="co-help-i" aria-hidden="true">?</span></div>
+					<div className="co-field co-help"><label htmlFor="co-phone" className="sr-only">Kontakt telefon</label><input id="co-phone" name="tel" type="tel" autoComplete="tel" inputMode="tel" placeholder="Kontakt telefon - ⚠️ PAŽLJIVO UPISATI" value={f.phone} onChange={e => set('phone', e.target.value)} onBlur={capture} required /><span className="co-help-i" aria-hidden="true">?</span></div>
 					<label className="co-check"><input type="checkbox" checked={f.save} onChange={e => set('save', e.target.checked)} /> Sačuvaj ove podatke za sledeći put</label>
-					<input type="text" name="companyName" value={f.companyName} onChange={e => set('companyName', e.target.value)} style={{position: 'absolute', left: '-9999px'}} tabIndex={-1} autoComplete="off" />
+					<input type="text" name="companyName" value={f.companyName} onChange={e => set('companyName', e.target.value)} style={{position: 'absolute', left: '-9999px'}} tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
 					<h3 className="co-h3">Način dostave</h3>
 					<div className="co-info">Unesite adresu kako bi videli opcije za dostavu.</div>
@@ -226,8 +254,8 @@ export default function Checkout() {
 						</div>
 					</div>
 
-					{err && <div className="co-err">{err}</div>}
-					<button className="co-submit" disabled={busy}>{busy ? 'Slanje…' : 'Završi Naručivanje'}</button>
+					{err && <div className="co-err" role="alert">{err}</div>}
+					<button className="co-submit" disabled={busy} aria-busy={busy}>{busy ? 'Slanje…' : 'Završi Naručivanje'}</button>
 
 					<div className="co-foot">
 						<Link href="/pages/povrat-i-refundacije">Politika povrata</Link>
@@ -238,7 +266,7 @@ export default function Checkout() {
 					</div>
 				</form>
 
-				<aside className="co-aside"><Summary /></aside>
+				<aside className="co-aside">{summary(false)}</aside>
 			</div>
 
 			<style jsx global>{`

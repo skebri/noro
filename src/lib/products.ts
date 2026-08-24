@@ -1,11 +1,13 @@
 // Per-product PDP config (hero + buy box + bundle components). Drives PdpProduct.
 // Trakice has its own bespoke page (PdpTrakice); the other 7 use this config.
 const CDN = 'https://noro.rs/cdn/shop/files/';
+// Pack images are served locally: they are the cart's line thumbnails and the buy-box stack,
+// and must not depend on the Shopify CDN this storefront replaces.
 export const PKG = {
-	trakice: CDN + 'noro-trakice-pakovanje.png',
-	drops: CDN + 'noro-drops-pakovanje.png',
-	mouthtape: CDN + 'noro-mouthtape-pakovanje.png',
-	earplugs: CDN + 'noro-earplugs-pakovanje.png',
+	trakice: '/images/shop/home/noro-trakice-pakovanje.png',
+	drops: '/images/shop/home/noro-drops-pakovanje.png',
+	mouthtape: '/images/shop/home/noro-mouthtape-pakovanje.png',
+	earplugs: '/images/shop/home/noro-earplugs-pakovanje.png',
 };
 
 export type Variant = {pack: number; title: string; badge?: string; ship: string; price: number; compare?: number; ribbon?: string};
@@ -118,7 +120,6 @@ export type ProductCfg = {
 	faqTitle: string;
 };
 
-const STEP = 'https://noro.rs/cdn/shop/t/2/assets/';
 const MTIMG = '/images/shop/pdp-mouth-tape/'; // mouth-tape lokalni asseti
 const DRIMG = '/images/shop/pdp-drops/'; // drops lokalni asseti (nema hotlinkova)
 const EPIMG = '/images/shop/pdp-earplugs/'; // earplugs lokalni asseti (nema hotlinkova)
@@ -473,12 +474,79 @@ export const BUNDLE_COMPONENTS: Record<string, string[]> = {
 	'noro-ultimate-focus-bundle': ['Noro Trakice', 'Noro Mouth Tape', 'Noro Drops'],
 };
 
+// Noro Trakice has a bespoke PDP (PdpTrakice) rather than a `PRODUCTS` entry; its pack
+// offers live here so the cart, the static catalog and the PDP read one table.
+export const TRAKICE_HANDLE = 'noro-trakice-za-disanje';
+export const TRAKICE_VARIANTS: Variant[] = [
+	{pack: 1, title: '1 PAKOVANJE', ship: '+280rsd dostava', price: 1890, compare: 2500},
+	{pack: 2, title: '2 MESECA ZALIHA', ship: 'Besplatna dostava', price: 3290, compare: 5000},
+	{pack: 3, title: '3 MESECA ZALIHA', ship: 'Besplatna dostava', price: 3990, compare: 7500},
+];
+
+/** Every handle the storefront has a product page for — the only products it can sell. */
+export const SELLABLE_HANDLES: readonly string[] = [TRAKICE_HANDLE, ...Object.keys(PRODUCTS)];
+export const isSellableHandle = (handle: unknown): handle is string =>
+	typeof handle === 'string' && SELLABLE_HANDLES.includes(handle);
+
+/** The pack offers for a handle: `pack` units for `price`, as the PDP buy box shows them. */
+export function offerVariantsFor(handle: string): Variant[] {
+	if (handle === TRAKICE_HANDLE) return TRAKICE_VARIANTS;
+	return PRODUCTS[handle]?.variants ?? [];
+}
+
+export type StaticCatalogProduct = {
+	handle: string;
+	title: string;
+	image: string;
+	price: number;
+	compareAt: number | null;
+	type: 'simple' | 'bundle';
+	isBundle: boolean;
+};
+
+const LOCAL_CARD_IMAGES: Record<string, string> = {
+	[TRAKICE_HANDLE]: '/images/shop/home/noro-trakice-product-image.jpg',
+	'noro-mouth-tape': '/images/shop/home/noro-mouth-tape-product-image.jpg',
+	'noro-drops': '/images/shop/home/noro-drops-slika_38b23d96-33ae-42de-8043-fc0183cbeea9.jpg',
+	'noro-earplugs': '/images/shop/home/noro-earplugs-product.png',
+	'noro-sleep-bundle': '/images/shop/home/sleep-bundle.jpg',
+	'noro-fokus-bundle': '/images/shop/home/noro-fokus.jpg',
+	'noro-deep-sleep-bundle': '/images/shop/home/bundle2.jpg',
+	'noro-ultimate-focus-bundle': '/images/shop/home/bundle1.jpg',
+};
+
+/**
+ * The catalog as cards, from the static configuration. Prices are the single-pack price of
+ * each product's buy box, so a card and its PDP can never disagree when the CRM is down.
+ * Served only when the CRM catalog cannot be read; the CRM's prices win whenever available.
+ */
+const UNORDERED_STATIC_CATALOG: StaticCatalogProduct[] = SELLABLE_HANDLES.map(handle => {
+	const first = offerVariantsFor(handle)[0]!;
+	const cfg = PRODUCTS[handle];
+	const isBundle = cfg?.isBundle === true;
+	return {
+		handle,
+		title: cfg?.name ?? 'Noro Trakice',
+		image: LOCAL_CARD_IMAGES[handle] ?? cfg?.image ?? '',
+		price: first.price,
+		compareAt: first.compare ?? null,
+		type: isBundle ? 'bundle' : 'simple',
+		isBundle,
+	};
+});
+
 // Merge CRM catalog pricing (product_markets + quantity_tiers) into the static
 // pack config, so admin price edits go live without a storefront deploy. The
 // static values above are the fallback when the API is unreachable.
-export function mergeServerPricing(variants: Variant[], server: {price?: number | null; compareAt?: number | null; tiers?: {min_qty: number; price: number; label?: string}[]} | null): Variant[] {
+// `freeShippingThreshold` comes from the market config (`shop.market.free_shipping_threshold`);
+// the RS default is only used until the shop config has loaded.
+export function mergeServerPricing(
+	variants: Variant[],
+	server: {price?: number | null; compareAt?: number | null; tiers?: {min_qty: number; price: number; label?: string | null}[] | null} | null,
+	freeShippingThreshold: number | null = null,
+): Variant[] {
 	if (!server || server.price == null) return variants;
-	const freeThr = 3000; // RS: besplatna dostava od 3.000 RSD (market config)
+	const freeThr = freeShippingThreshold ?? 3000; // RS: besplatna dostava od 3.000 RSD (market config)
 	return variants.map(v => {
 		// Both are assigned on every path that reaches their use below; the `else`
 		// branch returns early when no matching tier exists.
@@ -510,3 +578,5 @@ export const orderProducts = <T extends {handle: string}>(items: T[]): T[] =>
 		const ia = SHOP_ORDER.indexOf(a.handle), ib = SHOP_ORDER.indexOf(b.handle);
 		return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
 	});
+
+export const STATIC_CATALOG: StaticCatalogProduct[] = orderProducts(UNORDERED_STATIC_CATALOG);

@@ -4,14 +4,13 @@
 // „Očisti se nos", trailing razmaci) se PRENOSE 1:1. Cene su server-authoritative
 // (mergeServerPricing / price-cart); VARIANTS je fallback seed.
 // Svi asseti lokalni: /images/shop/pdp-trakice/*.
-import Link from 'next/link';
 import {useEffect, useState} from 'react';
 import {useCart} from '@/lib/cart';
 import {useShop} from '@/lib/useShop';
-import {mergeServerPricing} from '@/lib/products';
+import {mergeServerPricing, TRAKICE_VARIANTS} from '@/lib/products';
 import {shopProduct} from '@/lib/crmPublic';
 import {formatAmount as money} from '@/modules/pricing';
-import {track} from '@/lib/shopTrack';
+import {trackAddedToCart, trackViewedProduct} from '@/lib/shopTrack';
 import {PDP_TRAKICE_CONTENT} from '@/lib/pdpTrakiceContent';
 import NoroLayout from '@/components/noro/NoroLayout';
 import TopChoice from '@/components/noro/sections/TopChoice';
@@ -24,13 +23,9 @@ import IgFeed from '@/components/noro/sections/IgFeed';
 const IMG = '/images/shop/pdp-trakice/';
 const HANDLE = 'noro-trakice-za-disanje';
 
-// Cene su server-authoritative; ova lista je samo fallback (seed za mergeServerPricing).
-// title/ship su tehnički obavezni na Variant tipu; PRIKAZ ide iz content.buy.options.
-const VARIANTS = [
-	{pack: 1, title: '1 PAKOVANJE', ship: '+280rsd dostava', price: 1890, compare: 2500},
-	{pack: 2, title: '2 MESECA ZALIHA', ship: 'Besplatna dostava', price: 3290, compare: 5000},
-	{pack: 3, title: '3 MESECA ZALIHA', ship: 'Besplatna dostava', price: 3990, compare: 7500},
-];
+// Cene su server-authoritative; TRAKICE_VARIANTS (lib/products) je fallback i seed za
+// mergeServerPricing, deljen sa korpom i statičkim katalogom. PRIKAZ ide iz content.buy.options.
+const VARIANTS = TRAKICE_VARIANTS;
 
 // Jedna bundle sličica po opciji (živi buy-box).
 const OPT_THUMBS = [IMG + 'Kaching-Bundles-trakice1_300x300.webp', IMG + 'Kaching-Bundles-trakice2_300x300.webp', IMG + 'Kaching-Bundles-trakice3_300x300.webp'];
@@ -85,22 +80,35 @@ export default function PdpTrakice() {
 	const [sel, setSel] = useState(0);
 	const [server, setServer] = useState<any>(null);
 	const c = useShop()?.content_pdp_trakice || PDP_TRAKICE_CONTENT;
-	const variants = mergeServerPricing(VARIANTS, server);
+	const shop = useShop();
+	const variants = mergeServerPricing(VARIANTS, server, shop?.market?.free_shipping_threshold ?? null);
 	const v = variants[Math.min(sel, variants.length - 1)];
 	const opts = c.buy.options;
 
 	useEffect(() => {
 		let on = true;
-		shopProduct({slug: 'noro-rs', market: 'RS', handle: HANDLE}).then(d => {if (on && d?.product) setServer(d.product);}).catch(() => {});
-		track('view_product', {value: VARIANTS[0].price, currency: 'RSD', content_name: 'Noro Trakice', items: [{id: HANDLE, name: 'Noro Trakice', price: VARIANTS[0].price, quantity: 1}]});
+		shopProduct({handle: HANDLE})
+			.then(d => {
+				if (!on) return;
+				if (d?.product) setServer(d.product);
+				const shown = mergeServerPricing(VARIANTS, d?.product ?? null)[0]!;
+				trackViewedProduct({handle: HANDLE, name: 'Noro Trakice', price: shown.price, compareAt: shown.compare ?? null, image: CART_IMG});
+			})
+			.catch(() => {});
 		return () => {on = false;};
 	}, []);
 
-	// Pack selection = qty × product; server ceni tačan-qty tier pri intake-u.
+	// Pack selection = qty × product; server ceni tačan-qty tier pri intake-u. Linija nosi
+	// citiranu cenu paketa i tabelu ponuda, pa korpa može da menja količinu samo između ponuda.
 	const addToCart = () => {
 		const title = opts[Math.min(sel, opts.length - 1)].title;
-		cart.add({handle: HANDLE, title: 'Noro Trakice', image: CART_IMG, variantId: null, variantName: title, qty: v.pack, unitPrice: v.price / v.pack, compareAt: v.compare != null ? v.compare / v.pack : null, type: 'simple'});
-		track('add_to_cart', {value: v.price, currency: 'RSD', content_name: 'Noro Trakice', items: [{id: HANDLE, name: 'Noro Trakice', price: v.price / v.pack, quantity: v.pack}]});
+		const added = {
+			handle: HANDLE, title: 'Noro Trakice', image: CART_IMG, variantId: null, variantName: title, qty: v.pack,
+			quoted: v.price, compareAt: v.compare != null ? v.compare / v.pack : null, type: 'simple',
+			offer: {pack: v.pack, tiers: variants.map((t, i) => ({qty: t.pack, price: t.price, compare: t.compare ?? null, label: opts[Math.min(i, opts.length - 1)]?.title ?? t.title}))},
+		};
+		cart.add(added);
+		trackAddedToCart(added, {lines: [...cart.lines, added], subtotal: cart.subtotal + v.price});
 	};
 	const scrollToBuy = (e: React.MouseEvent) => {
 		e.preventDefault();
@@ -236,10 +244,23 @@ export default function PdpTrakice() {
 				<section className="buy" id="izaberite">
 					<div className="buy-box">
 						<h2 className="buy-h">{c.buy.title}</h2>
+						<div role="radiogroup" aria-label={c.buy.title}>
 						{variants.map((opt, i) => {
 							const label = opts[Math.min(i, opts.length - 1)];
 							return (
-								<div key={opt.pack} className={`opt ${i === sel ? 'on' : ''}`} onClick={() => setSel(i)}>
+								<div
+									key={opt.pack}
+									className={`opt ${i === sel ? 'on' : ''}`}
+									role="radio"
+									aria-checked={i === sel}
+									tabIndex={i === sel ? 0 : -1}
+									onClick={() => setSel(i)}
+									onKeyDown={e => {
+										if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setSel(i); }
+										if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setSel(Math.min(i + 1, variants.length - 1)); }
+										if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setSel(Math.max(i - 1, 0)); }
+									}}
+								>
 									{label.ribbon && <span className="opt-ribbon">{label.ribbon}<span className="opt-ribbon-fold" /></span>}
 									<div className="opt-thumb"><img src={OPT_THUMBS[Math.min(i, OPT_THUMBS.length - 1)]} alt="" width={56} height={56} /></div>
 									<div className="opt-mid">
@@ -253,6 +274,7 @@ export default function PdpTrakice() {
 								</div>
 							);
 						})}
+						</div>
 						<button className="btn-buy" onClick={addToCart}>{c.buy.cta} <CartIcon /></button>
 					</div>
 				</section>

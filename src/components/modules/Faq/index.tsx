@@ -1,5 +1,4 @@
 import * as Accordion from '@radix-ui/react-accordion';
-import React from 'react';
 
 import {useConfig} from '@/lib/config';
 

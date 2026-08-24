@@ -2,7 +2,7 @@
 // cart-upsell rules, shipping thresholds. Module-level cache + sessionStorage so
 // the header/drawer/checkout don't re-fetch on every navigation.
 import {useEffect, useState} from 'react';
-import {CRM_PUBLIC_BASE} from './crmPublic';
+import {resolveShop} from './crmPublic';
 
 export type ShopGlobalContent = {
 	announce?: string;
@@ -26,7 +26,7 @@ export type ShopGlobalContent = {
 export type ShopInfo = {
 	shop?: {id: number; name: string; slug: string};
 	market?: {code: string; currency: string; shipping_fee: number; free_shipping_threshold: number | null; gift_threshold?: number | null};
-	tracking?: {fb_pixel?: string | null; tiktok_pixel?: string | null; ga4_id?: string | null; gtm_id?: string | null};
+	tracking?: {fb_pixel?: string | null; tiktok_pixel?: string | null; ga4_id?: string | null; gtm_id?: string | null; klaviyo_company_id?: string | null};
 	upsells?: {trigger_handle: string | null; position: number; offer: any}[];
 	content_global?: ShopGlobalContent | null;
 	// shop_content('home') JSON — CRM seed stiže u misiji B; do tada su sekcije na
@@ -66,14 +66,11 @@ let cache: ShopInfo | null = null;
 let inflight: Promise<ShopInfo | null> | null = null;
 
 async function fetchResolve(): Promise<ShopInfo | null> {
-	try {
-		const res = await fetch(`${CRM_PUBLIC_BASE}/public/storefront/shop/resolve?slug=noro-rs&market=RS`, {cache: 'no-store'});
-		if (!res.ok) return null;
-		const data = await res.json();
-		cache = data;
-		try {sessionStorage.setItem(KEY, JSON.stringify(data));} catch {}
-		return data;
-	} catch {return null;}
+	const data = await resolveShop();
+	if (!data) return null;
+	cache = data;
+	try {sessionStorage.setItem(KEY, JSON.stringify(data));} catch {}
+	return data;
 }
 
 export function useShop(): ShopInfo | null {

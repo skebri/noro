@@ -1,49 +1,16 @@
-import {orderProducts} from '@/lib/products';
+import {orderProducts, STATIC_CATALOG} from '@/lib/products';
 import ProductCard from '@/components/noro/ProductCard';
 import {useCatalog} from '@/lib/useCatalog';
 import {useShop} from '@/lib/useShop';
 import {HOME_CONTENT} from '@/lib/homeContent';
 
-const STATIC_FALLBACK_BUNDLES = [
-	{
-		handle: 'noro-sleep-bundle',
-		title: 'Noro Sleep Bundle',
-		image: '/images/shop/home/sleep-bundle.jpg',
-		price: 2690,
-		compareAt: 5000,
-		badge: 'UŠTEDI 46%',
-		isBundle: true,
-		proposition: 'Trakice za Nos + Mouth Tape za savršen san',
-	},
-	{
-		handle: 'noro-fokus-bundle',
-		title: 'Noro Fokus Bundle',
-		image: '/images/shop/home/noro-fokus.jpg',
-		price: 3490,
-		compareAt: 5500,
-		badge: 'UŠTEDI 36%',
-		isBundle: true,
-		proposition: 'Trakice za Nos + Noro Drops za rad i fokus',
-	},
-	{
-		handle: 'noro-deep-sleep-bundle',
-		title: 'Deep Sleep Bundle',
-		image: '/images/shop/home/bundle2.jpg',
-		price: 4690,
-		badge: 'KOMPLETAN SET',
-		isBundle: true,
-		proposition: 'Trakice + Mouth Tape + EarPlugs za duboki oporavak',
-	},
-];
-
 export default function BundleGrid() {
-	const catalog = useCatalog();
+	const {products: catalog, status} = useCatalog();
 	const title = useShop()?.content_home?.bundlesTitle || HOME_CONTENT.bundlesTitle;
-	
-	const fetchedBundles = catalog.length
-		? orderProducts(catalog.filter((p: any) => p.type === 'bundle' && p.handle !== 'noro-ultimate-focus-bundle'))
-		: [];
-	const bundles = fetchedBundles.length ? fetchedBundles : STATIC_FALLBACK_BUNDLES;
+
+	// The three bundles the live homepage shows (Ultra Focus is on the shop list only).
+	const source = status === 'loading' ? STATIC_CATALOG : catalog;
+	const bundles = orderProducts(source.filter((p: any) => (p.type === 'bundle' || p.isBundle) && p.handle !== 'noro-ultimate-focus-bundle'));
 
 	return (
 		<section className="bg">

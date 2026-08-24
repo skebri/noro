@@ -30,8 +30,10 @@ function imageHostPatterns(): NonNullable<NonNullable<NextConfig['images']>['rem
 
 	// Images uploaded through the CRM are served from the CRM's own host, which
 	// differs per environment. Derived from configuration rather than hardcoded so
-	// a preview deployment allows its own CRM and not production's.
-	const crmApiUrl = process.env.NEXT_PUBLIC_CRM_API_URL;
+	// a preview deployment allows its own CRM and not production's. The browser no
+	// longer reaches the CRM at all (every call goes through `/api/v1/shop`), so the
+	// server-side base URL is the only one there is.
+	const crmApiUrl = process.env.CRM_API_URL;
 	if (crmApiUrl) {
 		try {
 			const {protocol, hostname} = new URL(crmApiUrl);
@@ -39,7 +41,7 @@ function imageHostPatterns(): NonNullable<NonNullable<NextConfig['images']>['rem
 				patterns.push({protocol: protocol === 'https:' ? 'https' : 'http', hostname});
 			}
 		} catch {
-			// Left to `src/lib/env.public.ts`, which fails the build with a precise
+			// Left to `src/server/env.ts`, which fails the first request with a precise
 			// message. Throwing here would only produce a worse one.
 		}
 	}

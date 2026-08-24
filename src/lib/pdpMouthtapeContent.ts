@@ -8,7 +8,6 @@
 //   „kojioji", „labaratorijski", „LINK LABORATORIJSKIH NALAZA", „MouthTape" spojeno,
 //   tri varijante Breathable/BreatheSkin/breathskin, razmak pre zareza, trailing razmaci.
 // Cene NISU ovde (server-authoritative, quantity_tiers; VARIANTS fallback u products.ts).
-const IMG = '/images/shop/pdp-mouth-tape/';
 
 export const PDP_MOUTHTAPE_CONTENT = {
 	hero: {

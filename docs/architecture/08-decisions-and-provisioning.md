@@ -181,9 +181,10 @@ most need a payment method. Everything in Phase 1 is built and tested against
 2. **Root Directory stays empty** — the application is at the repository root.
 3. Node version: 24.x, matching [`.nvmrc`](../../.nvmrc).
 4. Add the production domains `noro.rs` and, when ready, `noro.eu`.
-5. Set `NEXT_PUBLIC_CRM_API_URL` **per environment**. Production and preview must
-   differ, and preview must not point at the production CRM. This was previously
-   impossible: a hardcoded fallback sent every non-localhost browser to
+5. Set `CRM_API_URL` (server-only; there is no public counterpart any more, the
+   browser only ever calls `/api/v1/shop/*`) **per environment**. Production and
+   preview must differ, and preview must not point at the production CRM. This was
+   previously impossible: a hardcoded fallback sent every non-localhost browser to
    `crm.noro.rs`, so preview deployments wrote orders into production.
 6. Region: `fra1` or `arn1`, to sit next to an EU database.
 

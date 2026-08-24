@@ -14,6 +14,8 @@ import Link from 'next/link';
 import Script from 'next/script';
 import IgFeed from '@/components/noro/sections/IgFeed';
 import {submitContact} from '@/lib/crmPublic';
+import {klaviyoIdentify, klaviyoTrack} from '@/lib/klaviyo';
+import {track} from '@/lib/shopTrack';
 
 const CDN = 'https://noro.rs/cdn/shop/files/';
 const CMS = '/images/shop/cms/';
@@ -28,10 +30,6 @@ const IG_LIVE = [
 	'noro-stefanovpecat-slika.jpg', 'noro-devojka1.jpg', 'noro-baba-i-deda-slika.jpg',
 ].map(f => CDN + f);
 
-function Ph({label, ratio = '4/3'}: {label: string; ratio?: string}) {
-	return <div className="ph" style={{aspectRatio: ratio}}><span>{label}</span>
-		<style jsx>{`.ph{display:flex;align-items:center;justify-content:center;width:100%;background:repeating-linear-gradient(45deg,#eef0f3,#eef0f3 14px,#e4e7ec 14px,#e4e7ec 28px);border-radius:18px;color:#8a93a3;font-weight:700;text-align:center;padding:24px;box-sizing:border-box}`}</style></div>;
-}
 
 // PageHead — hero eyebrow/naslov/podnaslov. Boje/težine/veličine su prop-ovi jer
 // se stranice razlikuju (Utisci taman, Naša priča ljubičast, Lokacije crn regular).
@@ -171,8 +169,11 @@ function Kontakt() {
 	const submit = async (e: React.FormEvent) => {
 		e.preventDefault(); setBusy(true); setErr('');
 		try {
-			await submitContact({shop_slug: 'noro-rs', ...f});
+			await submitContact(f);
 			setSent(true);
+			track('contact', {content_name: 'Kontakt forma'});
+			klaviyoIdentify({email: f.email, firstName: f.name.split(' ')[0], lastName: f.name.split(' ').slice(1).join(' ')});
+			klaviyoTrack('Form Submitted', {FormName: 'Kontakt', Source: 'noro.rs/pages/kontakt'});
 		} catch (e: any) {setErr(e.message);} finally {setBusy(false);}
 	};
 	return (
@@ -184,11 +185,14 @@ function Kontakt() {
 					<p className="form-sub">Tu smo da Vam pomognemo!</p>
 					{sent ? <div className="form-ok">Hvala! Tvoj upit je poslat — javljamo se uskoro.</div> : (
 						<form className="kform" onSubmit={submit}>
-							<input placeholder="Tvoje Ime" value={f.name} onChange={e => setF(s => ({...s, name: e.target.value}))} required />
-							<input type="email" placeholder="Tvoj Email" value={f.email} onChange={e => setF(s => ({...s, email: e.target.value}))} required />
-							<textarea placeholder="Napiši poruku" rows={5} value={f.message} onChange={e => setF(s => ({...s, message: e.target.value}))} required />
+							<label htmlFor="kf-name" className="sr-only">Tvoje ime</label>
+							<input id="kf-name" name="name" autoComplete="name" placeholder="Tvoje Ime" value={f.name} onChange={e => setF(s => ({...s, name: e.target.value}))} required />
+							<label htmlFor="kf-email" className="sr-only">Tvoj email</label>
+							<input id="kf-email" name="email" type="email" autoComplete="email" placeholder="Tvoj Email" value={f.email} onChange={e => setF(s => ({...s, email: e.target.value}))} required />
+							<label htmlFor="kf-message" className="sr-only">Poruka</label>
+							<textarea id="kf-message" name="message" placeholder="Napiši poruku" rows={5} value={f.message} onChange={e => setF(s => ({...s, message: e.target.value}))} required />
 							<input type="text" tabIndex={-1} autoComplete="off" value={f.companyName} onChange={e => setF(s => ({...s, companyName: e.target.value}))} style={{position: 'absolute', left: '-9999px'}} aria-hidden="true" />
-							{err && <div className="form-err">{err}</div>}
+							{err && <div className="form-err" role="alert">{err}</div>}
 							<button type="submit" disabled={busy}>{busy ? 'Slanje…' : 'Pošalji Upit'}</button>
 						</form>
 					)}

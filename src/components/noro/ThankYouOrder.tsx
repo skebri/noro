@@ -8,7 +8,7 @@ import {type TyOrder, isSerbia} from '@/lib/tyOrder';
 import TyUpsells, {useTyUpsells} from '@/components/noro/TyUpsells';
 import {formatMoney} from '@/lib/utils/money';
 
-const LOGO = 'https://noro.rs/cdn/shop/files/noro-logo-boje.svg';
+const LOGO = '/images/shop/global/noro-logo-boje.svg';
 
 // Jedinstven format valute ("1.890 RSD"), ne en-US "RSD 1,890.00".
 const fmt = (n: number, cur: string) => formatMoney(n || 0, cur);

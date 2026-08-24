@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {useState} from 'react';
 import {useCart} from '@/lib/cart';
+import {trackAddedToCart} from '@/lib/shopTrack';
 
 const ROUTINES = [
 	{
@@ -69,17 +70,19 @@ export default function RoutinesSection() {
 	const cart = useCart();
 
 	const addBundle = (b: any) => {
-		cart.add({
+		const added = {
 			handle: b.handle,
 			title: b.name,
 			image: b.img,
 			variantId: null,
 			variantName: null,
 			qty: 1,
-			unitPrice: b.price,
+			quoted: b.price,
 			compareAt: b.compareAt,
 			type: 'bundle',
-		});
+		};
+		cart.add(added);
+		trackAddedToCart(added, {lines: [...cart.lines, added], subtotal: cart.subtotal + b.price});
 	};
 
 	return (

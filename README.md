@@ -48,16 +48,22 @@ npm run dev          # http://localhost:3005
 | `npm run db:seed` | Seed markets, countries, locales and domains |
 | `npm run db:studio` | Drizzle Studio against the current database |
 
-`npm run lint` runs with `--max-warnings 148`, the current warning count.
+`npm run lint` runs with `--max-warnings 137`, the current warning count.
 Existing debt stays visible as warnings instead of being switched off, but a
 change that adds a warning fails CI. Lower the cap when you remove debt; never
 raise it.
 
 `npm run test:e2e` builds the application and runs it against a stub CRM
-(`tests/e2e/support/crm-stub.mjs`), then asserts status codes: every legacy URL
-still resolves, every `/shop/**` path still 301s, and a missing page is a real
-404 rather than a 404 page served under a 200. It needs a browser once —
-`npm run test:e2e:install`.
+(`tests/e2e/support/crm-stub.mjs`, a faithful simulation of the CRM's public
+storefront API: exact-quantity tiers, market coupons, `{ok:false}`-with-200,
+idempotent order creation), then drives the storefront in Chromium: every legacy
+URL still resolves, every `/shop/**` path still 301s, a missing page is a real
+404, the browser never calls the CRM, and the full purchase journey — ad click →
+product page → pack offer → cart → checkout → order → thank-you — creates exactly
+one order at the quoted price with its attribution and fires every pixel once
+with the order id (`tests/e2e/purchase-flow.spec.ts`). It needs a browser once —
+`npm run test:e2e:install`. The stub also doubles as a local CRM for `npm run dev`:
+`node tests/e2e/support/crm-stub.mjs --port 3001`.
 
 Type errors are no longer suppressed. `next.config.ts` deliberately carries
 neither `typescript.ignoreBuildErrors` nor an `eslint` key — Next.js 16 removed
@@ -69,16 +75,24 @@ merge rather than being skipped during a build.
 
 All variables are validated at startup by `src/server/env.ts`. A missing or
 malformed required variable fails fast rather than surfacing as a confusing
-runtime error.
+runtime error. Which of them a production deployment needs, the pre-deploy gate
+and the post-deploy verification (`GET /api/v1/shop/health?probe=1`) are in
+[`docs/deployment-checklist.md`](docs/deployment-checklist.md).
 
 | Variable | Scope | Purpose |
 | --- | --- | --- |
-| `CRM_API_URL` | Server only | CRM public API base for server-side fetches |
-| `NEXT_PUBLIC_CRM_API_URL` | **Browser-exposed** | CRM base for the remaining client-side calls |
-| `DATABASE_URL` | Server only | Postgres, **pooled** endpoint |
+| `CRM_API_URL` | Server only | CRM public API base. The **only** CRM URL: every browser call goes through `/api/v1/shop/*` |
+| `DATABASE_URL` | Server only | Postgres, **pooled** endpoint (commerce intake boundary and seed; the storefront runs without it) |
 | `DATABASE_URL_UNPOOLED` | Server only | Direct endpoint, for migrations and the seed |
+| `INTERNAL_API_SECRET` | Server only | Internal channel on `/api/v1/commerce/orders`; the channel is closed when unset |
+| `NEXT_PUBLIC_KLAVIYO_COMPANY_ID` | Browser-exposed | Klaviyo public site id for onsite tracking; the CRM's `tracking.klaviyo_company_id` wins when set |
+| `NEXT_PUBLIC_GOOGLE_ADS_ID`, `NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL` | Browser-exposed | Optional Google Ads purchase conversion |
 | `SENTRY_DSN` | Server only | Error reporting; inert when unset |
 | `LOG_LEVEL` | Server only | `debug`/`info`/`warn`/`error` |
+
+Meta, TikTok, GA4 and GTM ids are not environment variables: the CRM returns
+them per market (`GET /public/storefront/shop/resolve` → `tracking`) and per
+landing page, and the storefront loads whatever the CRM configures.
 
 Anything prefixed `NEXT_PUBLIC_` is embedded in the JavaScript bundle and is
 readable by anyone. Never put a credential behind that prefix.
@@ -125,8 +139,9 @@ production.
 src/
 ├── proxy.ts        Network boundary: canonical host, market resolution, rewrite
 ├── instrumentation.ts  Sentry registration and onRequestError
-├── app/            App Router. Root layout is (market)/[market]/layout.tsx —
-│                   there is deliberately no app/layout.tsx above it
+├── app/            App Router: (storefront)/pages/[handle], robots.ts, sitemap.ts,
+│   └── api/v1/     shop/* — the storefront API the browser calls (CRM behind it);
+│                   commerce/orders — the versioned order-intake boundary (dark)
 ├── pages/          Pages Router. Still serves the whole storefront
 ├── modules/        Domain modules, imported through their public entry point
 │   └── markets/    Market, country and locale kernel
@@ -141,7 +156,8 @@ src/
 │   ├── modules/    Landing-page funnel served at /[slug]
 │   ├── elements/   Shared UI primitives
 │   └── shop/       Legacy /shop/[shop] scaffold, now 301'd away
-├── lib/            Data access, cart, content, tracking
+├── lib/            crmPublic (storefront API client), cart + offers (pack pricing),
+│                   attribution, shopTrack + klaviyo (events), content fallbacks
 └── styles/         Global SCSS and design tokens
 
 drizzle/            Committed SQL migrations
@@ -184,11 +200,31 @@ The application lives at the repository root, so the Vercel project's
 [`.vercelignore`](.vercelignore) keeps `_source/` (35.6 MB of reference
 captures) and `docs/` out of the deployed bundle.
 
+### Data flow
+
+```text
+browser ──/api/v1/shop/*──▶ Next.js route handlers ──▶ src/server/integrations/crm ──▶ CRM (crm.noro.rs)
+                              zod request schemas        timeout · retry · breaker · zod    prices · orders
+                              no prices accepted         request-id correlation             customers · OMS
+```
+
+The browser holds no CRM URL and no credential. `src/lib/crmPublic.ts` is the
+only place the browser's fetches live; each route in `src/app/api/v1/shop`
+forwards to exactly one CRM endpoint and answers in the CRM's own shape. Orders
+carry a required `Idempotency-Key` minted per checkout attempt and reused on
+retry; the CRM prices every line from its own catalogue and sends Klaviyo
+`Placed Order` and Meta CAPI `Purchase` (`event_id` = order id) after it creates
+the order. The browser fires the matching pixel events with the same id
+(`src/lib/shopTrack.ts`), buffered until each pixel has loaded.
+
 ## Conventions
 
 - **Money is never calculated in the browser.** Amounts are computed
   server-side and rendered as given. Client code sends product/variant
-  identifiers and quantities, never prices.
+  identifiers and quantities, never prices — the storefront API refuses a body
+  that carries one. The cart displays the exact amount the product page quoted
+  for a pack (`quoted`), never a rounded unit price × quantity, and its stepper
+  moves only between quantities that have an offer (`src/lib/offers.ts`).
 - **Remote HTML is sanitized before rendering.** Use
   `sanitizeCmsHtml()` from `src/lib/sanitize.ts` for anything reaching
   `dangerouslySetInnerHTML`.

@@ -2,7 +2,7 @@
 // /checkouts/thank-you). Primarno se čita iz sessionStorage (upisuje ga tok
 // kupovine), a za direktno otvaranje linka postoji fetch po ?oid= (javni CRM
 // endpoint; oid je nepogodiv WEB-<ms>-<hex> id).
-import {CRM_PUBLIC_BASE} from '@/lib/env.public';
+import {applyOrderUpsell, fetchOrderSummary, fetchOrderUpsellOffers} from '@/lib/crmPublic';
 
 export type TyItem = {title: string; qty: number; lineTotal: number; image?: string | null};
 export type TyOrder = {
@@ -38,7 +38,7 @@ export function loadTyOrder(): TyOrder | null {
 	} catch { return null; }
 }
 
-const COUNTRY_BY_MARKET: Record<string, string> = {RS: 'Serbia', BIH: 'Bosnia and Herzegovina', MNE: 'Montenegro', MK: 'North Macedonia', HR: 'Croatia', SI: 'Slovenia', BG: 'Bulgaria', AL: 'Albania', KS: 'Kosovo'};
+export const COUNTRY_BY_MARKET: Record<string, string> = {RS: 'Serbia', BIH: 'Bosnia and Herzegovina', MNE: 'Montenegro', MK: 'North Macedonia', HR: 'Croatia', SI: 'Slovenia', BG: 'Bulgaria', AL: 'Albania', KS: 'Kosovo'};
 
 // CRM order summary (getOrderForThankYou shape) → TyOrder. Deli ga thank-you
 // lookup i thank-you upsell (POST vraća isti shape posle server obračuna).
@@ -60,12 +60,8 @@ function mapServerOrder(o: any): TyOrder {
 }
 
 export async function fetchTyOrder(oid: string): Promise<TyOrder | null> {
-	try {
-		const res = await fetch(`${CRM_PUBLIC_BASE}/public/storefront/orders/${encodeURIComponent(oid)}`, {cache: 'no-store'});
-		if (!res.ok) return null;
-		const d = await res.json();
-		return d?.order ? mapServerOrder(d.order) : null;
-	} catch { return null; }
+	const d = await fetchOrderSummary(oid);
+	return d?.order ? mapServerOrder(d.order) : null;
 }
 
 // ── Thank-you upsell (ponude važe dok porudžbina ne krene ka OMS-u) ──────────
@@ -88,25 +84,18 @@ export type TyUpsellOffer = {
 };
 
 export async function fetchTyUpsellOffers(oid: string): Promise<TyUpsellOffer[]> {
-	try {
-		const res = await fetch(`${CRM_PUBLIC_BASE}/public/storefront/orders/${encodeURIComponent(oid)}/upsell-offers`, {cache: 'no-store'});
-		if (!res.ok) return [];
-		const d = await res.json();
-		return Array.isArray(d?.offers) ? d.offers : [];
-	} catch { return []; }
+	const d = await fetchOrderUpsellOffers(oid);
+	return Array.isArray(d?.offers) ? d.offers : [];
 }
 
 // Server je jedini autoritet za obračun — odgovor nosi ažuriran order summary
 // + preostale ponude. Neuspeh (409 = već iskorišćeno/isteklo) vraća ok:false.
-export async function applyTyUpsell(oid: string, offerId: number): Promise<{ok: true; order: TyOrder | null; offers: TyUpsellOffer[]} | {ok: false}> {
-	try {
-		const res = await fetch(`${CRM_PUBLIC_BASE}/public/storefront/orders/${encodeURIComponent(oid)}/upsell`, {
-			method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({offer_id: offerId}),
-		});
-		const d = await res.json().catch(() => null);
-		if (!res.ok || !d?.ok) return {ok: false};
-		return {ok: true, order: d.order ? mapServerOrder(d.order) : null, offers: Array.isArray(d.offers) ? d.offers : []};
-	} catch { return {ok: false}; }
+// `idempotencyKey` je stabilan po ponudi (oid + offer_id), pa ponovni klik ili
+// retry posle timeouta ne može da doda isti upsell dva puta.
+export async function applyTyUpsell(oid: string, offerId: number, idempotencyKey: string): Promise<{ok: true; order: TyOrder | null; offers: TyUpsellOffer[]} | {ok: false}> {
+	const d = await applyOrderUpsell(oid, offerId, idempotencyKey);
+	if (!d) return {ok: false};
+	return {ok: true, order: d.order ? mapServerOrder(d.order) : null, offers: Array.isArray(d.offers) ? d.offers : []};
 }
 
 export function isSerbia(country?: string) {
