@@ -77,6 +77,26 @@ const DENY_KEYS: readonly string[] = [
 	'cvc',
 	'expiry',
 	'iban',
+	// CorvusPay. The approval code and RRN identify a transaction to the acquirer, the
+	// masked PAN is still card data, `account_id` charges a card without its holder, and
+	// `hash`/`secretkey`/`storeid` are the merchant's credentials and identity.
+	'approvalcode',
+	'accountid',
+	'subscriptionexpdate',
+	'referencenumber',
+	'rrn',
+	'carddetails',
+	'maskedcard',
+	'cardholdername',
+	'cardholdersurname',
+	'cardholderemail',
+	'hash',
+	'secretkey',
+	'storeid',
+	'certpem',
+	'keypem',
+	'passphrase',
+	'formfields',
 	// Credentials
 	'password',
 	'secret',

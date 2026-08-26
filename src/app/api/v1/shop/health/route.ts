@@ -1,6 +1,7 @@
 import {type NextRequest} from 'next/server';
 
 import {CRM_SERVER_BASE, env} from '@/server/env';
+import {corvusConfigurationPresence, isCorvusError, parseCorvusConfiguration} from '@/server/integrations/corvus';
 import {crmCircuitState, fetchShopConfig, isCrmError} from '@/server/integrations/crm';
 
 import {json, requestIdOf, shopScopeOf} from '../_shared';
@@ -17,6 +18,14 @@ export const dynamic = 'force-dynamic';
  * `?probe=1` it also performs one real CRM read (`shop.resolve`) and reports the outcome and
  * latency — opt-in, so a monitor polling every 30 s does not turn into CRM load.
  */
+function corvusPresence(): Record<string, boolean | string> {
+	try {
+		return corvusConfigurationPresence(parseCorvusConfiguration(env));
+	} catch (error) {
+		return {configured: false, reason: isCorvusError(error) ? error.code : 'unknown'};
+	}
+}
+
 export async function GET(request: NextRequest): Promise<Response> {
 	const requestId = requestIdOf(request);
 	const scope = shopScopeOf(request, requestId);
@@ -34,6 +43,10 @@ export async function GET(request: NextRequest): Promise<Response> {
 			googleAds: Boolean(process.env.NEXT_PUBLIC_GOOGLE_ADS_ID && process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL),
 		},
 		crm: {circuits: crmCircuitState()},
+		// Card payments: which accounts are usable and whether the certificate is present.
+		// Presence and enum words only — the resolver never returns a value to a caller and
+		// this endpoint never echoes one.
+		corvuspay: corvusPresence(),
 	};
 
 	if (request.nextUrl.searchParams.get('probe') === '1') {
