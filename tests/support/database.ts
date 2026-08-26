@@ -105,7 +105,8 @@ export async function createTestDatabase(options: {upTo?: string} = {}): Promise
  */
 export async function truncateAll(db: TestDatabase): Promise<void> {
 	await db.execute(
-		sql`truncate table order_submissions, oms_routes, market_country_payment_methods, market_countries,
+		sql`truncate table payment_events, payment_subscriptions, payment_attempts, payment_checkouts,
+		    order_submissions, oms_routes, market_country_payment_methods, market_countries,
 		    domains, market_locales, countries, markets, locales cascade`,
 	);
 }

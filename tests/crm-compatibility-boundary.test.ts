@@ -244,6 +244,94 @@ describe('server-only boundary', () => {
 	});
 });
 
+// ── The payment boundary ─────────────────────────────────────────────────────────
+
+describe('CorvusPay stays on the server', () => {
+	const PAYMENT_ROUTES = [
+		join('app', 'api', 'v1', 'payments', 'corvus', 'checkout', 'route.ts'),
+		join('app', 'api', 'v1', 'payments', 'corvus', 'return', 'success', 'route.ts'),
+		join('app', 'api', 'v1', 'payments', 'corvus', 'return', 'cancel', 'route.ts'),
+		join('app', 'api', 'v1', 'payments', '[paymentAttemptId]', 'status', 'route.ts'),
+		join('app', 'api', 'internal', 'payments', 'reconcile', 'route.ts'),
+	];
+
+	it('names no CorvusPay variable in client-side code', () => {
+		// Components, shared libraries and Pages Router pages hydrate in the browser. A
+		// `CORVUSPAY_` reference there is either a secret in the bundle or a `NEXT_PUBLIC_`
+		// twin about to be created for one.
+		const offenders = [...within('components'), ...within('lib'), ...within('pages')]
+			.filter(path => /CORVUSPAY_|PAYMENTS_ENCRYPTION_KEY/.test(readCode(path)))
+			.map(path => relative(ROOT, path));
+		expect(offenders).toEqual([]);
+	});
+
+	it('has no NEXT_PUBLIC_ twin for any CorvusPay or payment-encryption variable', () => {
+		const offenders = ALL_SOURCES.filter(path => /NEXT_PUBLIC_(CORVUSPAY|PAYMENTS)/.test(read(path))).map(path => relative(ROOT, path));
+		expect(offenders).toEqual([]);
+	});
+
+	it('reads CorvusPay variables only through the validated env module', () => {
+		// `env.ts` declares them; everything else receives a parsed configuration. A second
+		// `process.env.CORVUSPAY_*` reader would bypass validation and the fail-closed rules.
+		const readers = ALL_SOURCES.filter(path => /process\.env\.CORVUSPAY_|process\.env\.PAYMENTS_ENCRYPTION_KEY/.test(readCode(path))).map(path =>
+			relative(SRC, path),
+		);
+		expect(readers).toEqual([join('server', 'env.ts')]);
+	});
+
+	it('runs every payment route on the Node.js runtime, uncached', () => {
+		// The management API authenticates with a client certificate, which the Edge runtime
+		// cannot present, and a payment route answer is never a cacheable document.
+		for (const route of PAYMENT_ROUTES) {
+			const code = readCode(join(SRC, route));
+			expect(code, route).toMatch(/export const runtime = 'nodejs'/);
+			expect(code, route).toMatch(/export const dynamic = 'force-dynamic'/);
+		}
+	});
+
+	it('reaches the payment wiring only through a dynamic import, so a build needs no database', () => {
+		for (const route of PAYMENT_ROUTES) {
+			const code = readCode(join(SRC, route));
+			expect(code, route).not.toMatch(/^import .* from '@\/modules\/payments\/server'/m);
+			expect(code, route).not.toMatch(/from '@\/server\/db/);
+		}
+		expect(read(join(SRC, 'modules', 'payments', 'server.ts'))).toMatch(/^import 'server-only';/m);
+	});
+
+	it('keeps the payment adapter, the repository and the services out of the client-safe barrel', () => {
+		// `readCode`: the barrel's own comment names these modules to say they are absent.
+		const barrel = readCode(join(SRC, 'modules', 'payments', 'index.ts'));
+		expect(barrel).not.toMatch(/postgres-repository|checkout-service|return-service|status-service|reconciliation|\.\/server'|@\/server/);
+	});
+
+	it('lets the CorvusPay adapter import nothing from the domain', () => {
+		const offenders = within(join('server', 'integrations', 'corvus'))
+			.filter(path => /from\s+'@\/(modules|components|lib|app)\//.test(readCode(path)))
+			.map(path => relative(ROOT, path));
+		expect(offenders).toEqual([]);
+	});
+
+	it('carries no CorvusPay credential — not even the manual’s published samples — outside test files', () => {
+		// The manual's worked examples use sample keys; they belong in the tests that pin the
+		// signature vectors and nowhere else. A real key would be caught by the same net if
+		// anyone ever pasted one into a fixture, because real keys share the shape.
+		const manualSamples = [/UNV3-i2otJw0rUWzA2lpcNRqTOYRWdAeTw/, /2svQwmRIBhiiA9b26Z6SpaSGuFqZ_sFKyA/, /86dVcb59moSoDbkESnGiHsDK9/];
+		const offenders = ALL_SOURCES.filter(path => !/\.test\.tsx?$/.test(path))
+			.filter(path => manualSamples.some(sample => sample.test(read(path))))
+			.map(path => relative(ROOT, path));
+		expect(offenders).toEqual([]);
+	});
+
+	it('never calls /next_sub_payment', () => {
+		// Blocked until CorvusPay confirms which hash formula applies. The string may appear
+		// in prose explaining the block; it may not appear as a request path.
+		const offenders = ALL_SOURCES.filter(path => !/\.test\.tsx?$/.test(path))
+			.filter(path => /['"`]\/next_sub_payment['"`]/.test(readCode(path)))
+			.map(path => relative(ROOT, path));
+		expect(offenders).toEqual([]);
+	});
+});
+
 // ── Purchase events are emitted once, by the CRM ─────────────────────────────────
 
 describe('marketing event ownership', () => {

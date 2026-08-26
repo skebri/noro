@@ -11,5 +11,6 @@
  */
 
 export * from './markets';
+export * from './payments';
 export * from './routing';
 export * from './submissions';
