@@ -28,6 +28,7 @@
 
 	cursor: pointer;
 	border: 1px solid transparent;
+	touch-action: manipulation;
 
 	&:focus {
 		outline: none;

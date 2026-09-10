@@ -3,5 +3,15 @@
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	background-color: #ffff;
+	background-color: #ffffff;
+}
+
+.logoLink {
+	display: inline-flex;
+	border-radius: 4px;
+
+	&:focus-visible {
+		outline: 2px solid #00629a;
+		outline-offset: 4px;
+	}
 }

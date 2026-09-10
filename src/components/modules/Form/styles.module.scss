@@ -280,6 +280,7 @@
 
 				strong {
 					font-weight: 800;
+					font-variant-numeric: tabular-nums;
 				}
 			}
 
@@ -381,6 +382,20 @@
 		&:hover {
 			color: #7f3f98;
 		}
+
+		&:focus-visible {
+			outline: 2px solid #00629a;
+			outline-offset: 2px;
+			border-radius: 4px;
+		}
+	}
+
+	.couponLabel {
+		display: block;
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: #0d2956;
+		margin-bottom: 0.35rem;
 	}
 
 	.couponError {
@@ -415,6 +430,9 @@
 
 			&:focus {
 				outline: none;
+			}
+
+			&:focus-visible {
 				border-color: #4ca237;
 				box-shadow: 0 0 0 2px rgba(76, 162, 55, 0.2);
 			}
@@ -437,6 +455,11 @@
 
 			&:active {
 				background-color: #2d6a1f;
+			}
+
+			&:focus-visible {
+				outline: 2px solid #0d2956;
+				outline-offset: 2px;
 			}
 		}
 	}

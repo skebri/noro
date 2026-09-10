@@ -6,6 +6,7 @@
 $navy: #0d2956;
 
 .faq {
+	scroll-margin-top: 84px;
 	padding: 3.4rem vars.$container-padding 3.8rem;
 	background-color: #f0f7fc;
 
@@ -75,6 +76,16 @@ $navy: #0d2956;
 	background: none;
 	border: none;
 	cursor: pointer;
+
+	&:focus {
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: 2px solid #00629a;
+		outline-offset: 3px;
+		border-radius: 4px;
+	}
 
 	@include query.media('screen', '<breakpoint-lg-tablet') {
 		padding: 1.05rem 0;

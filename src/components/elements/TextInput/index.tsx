@@ -8,6 +8,7 @@ import classes from './styles.module.scss';
 // name to `(string | undefined) & Path<TFormValues>` and break `rules` typing.
 type Props<TFormValues extends FieldValues> = Omit<InputHTMLAttributes<HTMLInputElement>, 'name'> & {
 	name: Path<TFormValues>;
+	label?: string;
 	description?: string;
 	errorMessage?: string | undefined;
 	isFullWidth?: boolean;
@@ -19,7 +20,8 @@ type Props<TFormValues extends FieldValues> = Omit<InputHTMLAttributes<HTMLInput
 type TextInputProps<TFormValues extends FieldValues> = Omit<Props<TFormValues>, 'disabled'>;
 
 const TextInput = <TFormValues extends Record<string, unknown>>(props: TextInputProps<TFormValues>): ReactElement => {
-	const {register, rules, isFullWidth, isDisabled, errorMessage, description, name, ...inputProps} = props;
+	const {register, rules, isFullWidth, isDisabled, errorMessage, description, name, label, ...inputProps} = props;
+	const errorId = `${String(name)}-error`;
 
 	return (
 		<div
@@ -32,19 +34,22 @@ const TextInput = <TFormValues extends Record<string, unknown>>(props: TextInput
 				.join(' ')
 				.trim()}
 		>
-			{/* The funnel's inputs are placeholder-styled by design; the placeholder doubles as the
-			    accessible name so a screen reader announces the field, and it clears the moment
-			    the customer types. An explicit `aria-label` still wins. */}
+			{label ? (
+				<label htmlFor={name} className={classes.label}>
+					{label}
+				</label>
+			) : null}
 			<input
 				id={name}
 				disabled={isDisabled}
-				aria-label={inputProps['aria-label'] ?? (typeof inputProps.placeholder === 'string' ? inputProps.placeholder : undefined)}
+				aria-label={label ? undefined : (inputProps['aria-label'] ?? (typeof inputProps.placeholder === 'string' ? inputProps.placeholder : undefined))}
 				aria-invalid={errorMessage ? true : undefined}
+				aria-describedby={errorMessage ? errorId : undefined}
 				{...register?.(name, rules)}
 				{...inputProps}
 			/>
-			{description && <div className={classes.description}>{description}</div>}
-			{errorMessage && <div className={classes.error}>{errorMessage}</div>}
+			{description ? <div className={classes.description}>{description}</div> : null}
+			{errorMessage ? <div id={errorId} className={classes.error}>{errorMessage}</div> : null}
 		</div>
 	);
 };

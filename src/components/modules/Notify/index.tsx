@@ -41,7 +41,7 @@ export default function Notify() {
 	];
 
 	return (
-		<section className={classes.notify}>
+		<aside className={classes.notify} aria-label="Aktuelna ponuda">
 			<div className={classes.inner}>
 				<p className={classes.texts}>
 					<span className={classes.gift} aria-hidden>🎁</span>
@@ -57,6 +57,6 @@ export default function Notify() {
 					))}
 				</div>
 			</div>
-		</section>
+		</aside>
 	);
 }

@@ -159,6 +159,7 @@ $seam-blue: #95d1f1;
 
 		strong {
 			font-weight: 800;
+			font-variant-numeric: tabular-nums;
 		}
 
 		.stars {
@@ -357,7 +358,7 @@ $seam-blue: #95d1f1;
 		// EXIT-FADE runda dopuna 2: pilula na azurnoj #1e9ade sa BELIM tekstom
 		// (mere iste; preklop 50% preko gornje ivice dugmeta već postoji kroz
 		// translate(-50%, -50%) — Grüns pozicija)
-		background: #1e9ade;
+		background: #00629a;
 		color: #ffffff;
 		// BUILD 2: pilula KOMPAKTNIJA — font ostaje 16px, manji padding oko
 		// teksta; tekst u jednom redu (nowrap), i dalje centrirana na gornjoj
@@ -460,6 +461,30 @@ $seam-blue: #95d1f1;
 				// cover + center važi i za poster sliku — bez skoka pri učitavanju
 				object-fit: cover;
 				object-position: center;
+			}
+		}
+
+		.videoToggle {
+			position: absolute;
+			right: 12px;
+			bottom: 12px;
+			z-index: 2;
+			width: 36px;
+			height: 36px;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: rgba(13, 41, 86, 0.78);
+			color: #ffffff;
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			touch-action: manipulation;
+
+			&:focus-visible {
+				outline: 2px solid #ffffff;
+				outline-offset: 2px;
 			}
 		}
 
@@ -667,6 +692,21 @@ $seam-blue: #95d1f1;
 			&::after {
 				right: -11px;
 			}
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero {
+		.ctaWrap button {
+			&:hover,
+			&:active {
+				transform: none;
+			}
+		}
+
+		.videoToggle {
+			display: none;
 		}
 	}
 }

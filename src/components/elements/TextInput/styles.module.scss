@@ -3,6 +3,14 @@
 	flex-direction: column;
 	width: 12.5rem;
 
+	.label {
+		display: block;
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: #0d2956;
+		margin-bottom: 0.35rem;
+	}
+
 	& input {
 		padding: 0.65rem 0.75rem;
 		border-radius: 0.75rem;

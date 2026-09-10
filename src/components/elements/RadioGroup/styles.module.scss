@@ -30,6 +30,7 @@
 	font-size: 15px;
 	font-weight: bold;
 	color: var(--primary);
+	font-variant-numeric: tabular-nums;
 	text-shadow:
 		0 0 5px rgba(0, 98, 154, 0.3),
 		0 0 10px rgba(0, 98, 154, 0.2),
@@ -308,9 +309,14 @@
 }
 
 .RadioGroupItem:focus {
+	outline: none;
 	box-shadow: 0 0 0 3px var(--focus);
 	height: 100%;
 	border: none;
+}
+
+.RadioGroupItem:focus-visible {
+	box-shadow: 0 0 0 3px var(--focus);
 }
 
 .RadioGroupIndicator {
@@ -329,4 +335,18 @@
 	width: 11px;
 	height: 11px;
 	border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.price {
+		animation: none;
+	}
+
+	.salePrice::after {
+		animation: none;
+		width: calc(100% + 4px);
+		left: -2px;
+		right: -2px;
+		opacity: 1;
+	}
 }
