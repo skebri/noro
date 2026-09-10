@@ -53,3 +53,28 @@ noro-storefront-main.zip
 
 # Leftover nested extract after flattening the project to the repository root
 /noro-storefront-main/
+
+# Claude Code — commit shared settings, commands and agents; ignore local overrides
+.claude/settings.local.json
+.claude/*.local.*
+.vercel
+.env*
+
+# Private keys, certificates and keystores. `*.pem` is already ignored above;
+# these are the remaining formats the CorvusPay client certificate can arrive
+# in. Certificate material belongs in the deployment's secret store, never here.
+*.p12
+*.pfx
+*.key
+*.cer
+*.crt
+*.jks
+*.keystore
+
+# Provider material: integration manuals, the client-certificate wizard and the
+# certification test scripts. The test scripts carry the provider's test card
+# numbers, so none of this may be committed. Kept outside the repository.
+corvus_docs/
+
+# Stray agent/tool exports
+Claude outputs/

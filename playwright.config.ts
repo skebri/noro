@@ -50,14 +50,14 @@ export default defineConfig({
 	 */
 	webServer: [
 		{
-			command: `node tests/e2e/support/crm-stub.mjs --port ${CRM_PORT}`,
+			command: `${process.execPath} tests/e2e/support/crm-stub.mjs --port ${CRM_PORT}`,
 			url: `${crmURL}/__stub/health`,
 			reuseExistingServer: !process.env.CI,
 			stdout: 'pipe',
 			stderr: 'pipe',
 		},
 		{
-			command: `npm run build && npm run start -- -p ${PORT}`,
+			command: `${process.execPath} node_modules/next/dist/bin/next build && ${process.execPath} node_modules/next/dist/bin/next start -p ${PORT}`,
 			url: baseURL,
 			reuseExistingServer: !process.env.CI,
 			// A cold production build on a CI runner is slow, and a timeout here reads as a
