@@ -17,6 +17,8 @@ export const HOME_CONTENT = {
 		sub: 'Diši Bolje, Spavaj Bolje, Živi Bolje.',
 		cta: 'POGLEDAJ PONUDU',
 		ctaHref: '/collections/shop',
+		pauseLabel: 'Pauziraj animaciju',
+		playLabel: 'Pokreni animaciju',
 		imgDesktop: IMG + 'noro-hero-final.jpg',
 		imgMobile: IMG + 'noro-hero-slika-bojkovic-telefon.jpg',
 	},
@@ -134,4 +136,8 @@ export const HOME_CONTENT = {
 	},
 };
 
-export type HomeContent = typeof HOME_CONTENT;
+// Motion control labels are optional in existing CRM payloads.
+export type HomeContent = Omit<typeof HOME_CONTENT, 'hero'> & {
+	hero: Omit<typeof HOME_CONTENT.hero, 'pauseLabel' | 'playLabel'> &
+		Partial<Pick<typeof HOME_CONTENT.hero, 'pauseLabel' | 'playLabel'>>;
+};

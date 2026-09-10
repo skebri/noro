@@ -1,0 +1,421 @@
+@use './HeroOrbit.keyframes.scss' as *;
+
+.hero {
+	--canvas-height: 740px;
+	--micro-row-h: 112px;
+	--hero-loop: 13800ms;
+	position: relative;
+	container-type: size;
+	height: var(--canvas-height);
+	width: 100%;
+	overflow: clip;
+	isolation: isolate;
+	background: var(--nn-surface-dark, #0f1115);
+	color: var(--nn-text-inverse, #ffffff);
+	font-family: var(--nn-font-body, Inter, sans-serif);
+}
+
+// Container units are deliberately resolved on this descendant of the size container.
+.canvas {
+	--pad: clamp(16px, 3vw, 40px);
+	--stage-h: calc(var(--canvas-height) - var(--micro-row-h) - 2 * var(--pad));
+	--hero-w: min(72.6vw, calc(var(--stage-h) / 0.852));
+	--d: calc(var(--hero-w) * var(--small-ratio));
+	--r: var(--d);
+	--D: calc(var(--d) * var(--carousel-ratio));
+	position: absolute;
+	inset: 0;
+}
+
+@supports (width: 1cqw) {
+	.canvas {
+		--pad: clamp(16px, 3cqw, 40px);
+		--stage-h: calc(100cqh - var(--micro-row-h) - 2 * var(--pad));
+		--hero-w: min(72.6cqw, calc(var(--stage-h) / 0.852));
+	}
+}
+
+.stage {
+	position: absolute;
+	top: var(--pad);
+	left: var(--pad);
+	right: var(--pad);
+	height: var(--stage-h);
+	overflow: clip;
+}
+
+.wordmark {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: var(--hero-w);
+	transform: translate(-50%, -50%);
+	z-index: 0;
+	line-height: 0;
+	color: var(--nn-text-inverse, #ffffff);
+
+	svg { display: block; width: 100%; height: auto; }
+}
+
+.textMark {
+	display: block;
+	font-family: var(--nn-font-display, sans-serif);
+	font-weight: 800;
+	font-size: calc(var(--hero-w) * 0.28);
+	letter-spacing: -0.04em;
+	line-height: 1;
+	text-align: center;
+	color: var(--nn-text-inverse, #ffffff);
+}
+
+.discs { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+
+.carouselPosition {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 0;
+	height: 0;
+	z-index: 6;
+}
+
+.anchorRotator {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+	transform: var(--slot-rotator);
+}
+
+.anchorCounter {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+	transform: var(--slot-counter);
+}
+
+.anchorScale {
+	position: absolute;
+	width: var(--D);
+	height: var(--D);
+	margin-left: calc(var(--D) / -2);
+	margin-top: calc(var(--D) / -2);
+}
+
+.carouselLayer {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	pointer-events: none;
+
+	&[data-index='0'] {
+		opacity: 1;
+		pointer-events: auto;
+	}
+}
+
+.ring {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 0;
+	height: 0;
+}
+
+.satelliteSlot {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+}
+
+.rotator, .radial, .counterRotator {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+}
+
+.discWrapper {
+	position: absolute;
+	width: var(--d);
+	height: var(--d);
+	margin-left: calc(var(--d) / -2);
+	margin-top: calc(var(--d) / -2);
+	transform: scale(0.6);
+	opacity: 0;
+}
+
+.disc {
+	position: relative;
+	width: 100%;
+	height: 100%;
+}
+
+.discLink {
+	position: absolute;
+	inset: 0;
+	display: block;
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+	border-radius: 50%;
+
+	&:focus-visible {
+		outline: 3px solid var(--focus);
+		outline-offset: 4px;
+	}
+
+	&:hover .discFace,
+	&:focus-visible .discFace {
+		transform: scale(1.03);
+	}
+
+	&:hover .namePill,
+	&:focus-visible .namePill {
+		opacity: 1;
+	}
+}
+
+.discFace {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	overflow: hidden;
+	transform: translateZ(0);
+	transition: transform 250ms ease;
+	background: var(--nn-surface-dark-elevated, #1a1d24);
+}
+
+.namePill {
+	position: absolute;
+	left: 50%;
+	top: calc(100% + 8px);
+	transform: translateX(-50%);
+	opacity: 0;
+	pointer-events: none;
+	z-index: 2;
+	padding: 0.35rem 0.9rem;
+	border-radius: var(--nn-radius-full, 9999px);
+	border: 1.5px solid rgba(255, 255, 255, 0.45);
+	background: rgba(255, 255, 255, 0.94);
+	color: var(--nn-text-primary, #121212);
+	font-family: inherit;
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+	transition: opacity 250ms ease;
+}
+
+.discFace[data-tint='a'], .carouselLayer[data-tint='a'] { background: var(--nn-surface-dark-elevated, #1a1d24); }
+.discFace[data-tint='b'], .carouselLayer[data-tint='b'] { background: #222630; }
+.discFace[data-tint='c'], .carouselLayer[data-tint='c'] { background: #14171d; }
+.photo, .packshot {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.photo { object-fit: cover; }
+.packshot { object-fit: contain; padding: 14%; }
+
+@mixin play-loop {
+	animation-duration: var(--hero-loop, 13800ms);
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+	animation-play-state: var(--hero-play-state, running);
+}
+
+// When running or paused, animations are active and controlled by --hero-play-state
+.hero[data-hero-state='running'],
+.hero[data-hero-state='paused'] {
+	.anchorRadial {
+		@include play-loop;
+		animation-name: anchorRadial;
+		will-change: transform;
+	}
+	.anchorScale {
+		@include play-loop;
+		animation-name: anchorScale;
+		will-change: transform;
+	}
+	.ring {
+		@include play-loop;
+		animation-name: ringRotation;
+		will-change: transform;
+	}
+
+	.satelliteRotator1 { @include play-loop; animation-name: satelliteRotator1; will-change: transform; }
+	.satelliteRadial1 { @include play-loop; animation-name: satelliteRadial1; will-change: transform; }
+	.satelliteCounter1 { @include play-loop; animation-name: satelliteCounter1; will-change: transform; }
+	.satelliteDisc1 { @include play-loop; animation-name: satelliteDisc1, satelliteFade1; will-change: transform, opacity; }
+	.satelliteHit1 { @include play-loop; animation-name: satelliteHit; }
+
+	.satelliteRotator2 { @include play-loop; animation-name: satelliteRotator2; will-change: transform; }
+	.satelliteRadial2 { @include play-loop; animation-name: satelliteRadial2; will-change: transform; }
+	.satelliteCounter2 { @include play-loop; animation-name: satelliteCounter2; will-change: transform; }
+	.satelliteDisc2 { @include play-loop; animation-name: satelliteDisc2, satelliteFade2; will-change: transform, opacity; }
+	.satelliteHit2 { @include play-loop; animation-name: satelliteHit; }
+
+	.satelliteRotator3 { @include play-loop; animation-name: satelliteRotator3; will-change: transform; }
+	.satelliteRadial3 { @include play-loop; animation-name: satelliteRadial3; will-change: transform; }
+	.satelliteCounter3 { @include play-loop; animation-name: satelliteCounter3; will-change: transform; }
+	.satelliteDisc3 { @include play-loop; animation-name: satelliteDisc3, satelliteFade3; will-change: transform, opacity; }
+	.satelliteHit3 { @include play-loop; animation-name: satelliteHit; }
+
+	.satelliteRotator4 { @include play-loop; animation-name: satelliteRotator4; will-change: transform; }
+	.satelliteRadial4 { @include play-loop; animation-name: satelliteRadial4; will-change: transform; }
+	.satelliteCounter4 { @include play-loop; animation-name: satelliteCounter4; will-change: transform; }
+	.satelliteDisc4 { @include play-loop; animation-name: satelliteDisc4, satelliteFade4; will-change: transform, opacity; }
+	.satelliteHit4 { @include play-loop; animation-name: satelliteHit; }
+
+	.satelliteRotator5 { @include play-loop; animation-name: satelliteRotator5; will-change: transform; }
+	.satelliteRadial5 { @include play-loop; animation-name: satelliteRadial5; will-change: transform; }
+	.satelliteCounter5 { @include play-loop; animation-name: satelliteCounter5; will-change: transform; }
+	.satelliteDisc5 { @include play-loop; animation-name: satelliteDisc5, satelliteFade5; will-change: transform, opacity; }
+	.satelliteHit5 { @include play-loop; animation-name: satelliteHit; }
+
+	.carouselLayer0 { @include play-loop; animation-name: carouselLayer0, carouselHit0; will-change: transform, opacity; }
+	.carouselLayer1 { @include play-loop; animation-name: carouselLayer1, carouselHit1; will-change: transform, opacity; }
+	.carouselLayer2 { @include play-loop; animation-name: carouselLayer2, carouselHit2; will-change: transform, opacity; }
+	.carouselLayer3 { @include play-loop; animation-name: carouselLayer3, carouselHit3; will-change: transform, opacity; }
+	.carouselLayer4 { @include play-loop; animation-name: carouselLayer4, carouselHit4; will-change: transform, opacity; }
+	.carouselLayer5 { @include play-loop; animation-name: carouselLayer5, carouselHit5; will-change: transform, opacity; }
+	.carouselLayer6 { @include play-loop; animation-name: carouselLayer6, carouselHit6; will-change: transform, opacity; }
+	.carouselLayer7 { @include play-loop; animation-name: carouselLayer7, carouselHit7; will-change: transform, opacity; }
+}
+
+.hero[data-hero-state='paused'] .discLink:not([aria-hidden='true']),
+.hero[data-hero-state='static'] .discLink:not([aria-hidden='true']) {
+	pointer-events: auto !important;
+}
+
+.microRow {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: var(--micro-row-h);
+	padding: 0 var(--pad) var(--pad);
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+	align-items: center;
+	gap: 24px;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.5;
+	color: rgba(255, 255, 255, 0.9);
+
+	p { margin: 0; }
+}
+
+.sub { text-align: center; color: #ffffff; }
+.trust { color: rgba(255, 255, 255, 0.75); }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.cta {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 16px 36px;
+	background: var(--nn-brand-gradient);
+	color: var(--nn-text-inverse, #fff) !important;
+	border-radius: var(--nn-radius-full, 9999px);
+	font-size: 1rem;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	line-height: 1.5;
+	text-transform: uppercase;
+	text-decoration: none;
+	white-space: nowrap;
+
+	&:hover { background: var(--nn-brand-gradient-hover); }
+	&:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+	svg { flex: 0 0 auto; }
+}
+
+.motionControl {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 44px;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: rgba(255, 255, 255, 0.85);
+	background: rgba(255, 255, 255, 0.08);
+	cursor: pointer;
+
+	&:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+	&:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+	&:disabled { visibility: hidden; }
+}
+
+.srOnly {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+@mixin staticCluster {
+	.ring { transform: none !important; animation: none !important; }
+	.anchorRadial {
+		transform: translateX(var(--r)) !important;
+		animation: none !important;
+	}
+	.anchorScale {
+		transform: scale(0.5) !important;
+		animation: none !important;
+	}
+	.carouselLayer {
+		animation: none !important;
+		opacity: 0 !important;
+		pointer-events: none !important;
+	}
+	.carouselLayer[data-index='0'] {
+		opacity: 1 !important;
+		pointer-events: auto !important;
+		transform: none !important;
+	}
+	.rotator { transform: var(--slot-rotator) !important; animation: none !important; }
+	.radial { transform: translateX(var(--r)) !important; animation: none !important; }
+	.counterRotator { transform: var(--slot-counter) !important; animation: none !important; }
+	.discWrapper { transform: scale(1) !important; opacity: 1 !important; animation: none !important; }
+	.discLink { animation: none !important; pointer-events: auto !important; }
+	.motionControl { visibility: hidden; }
+}
+
+.hero[data-hero-motion='off'] { @include staticCluster; }
+@media (prefers-reduced-motion: reduce) { .hero { @include staticCluster; } }
+
+@media (min-width: 768px) and (max-width: 900px) {
+	.hero { --canvas-height: 640px; }
+	.microRow { gap: 16px; grid-template-columns: 1fr 1fr auto; }
+	.cta { font-size: 0.8125rem; padding: 16px 20px; }
+	.actions { gap: 4px; }
+}
+
+@media (max-width: 767px) {
+	.hero { --canvas-height: 580px; --micro-row-h: 150px; }
+	.canvas { --hero-w: min(88vw, calc(var(--stage-h) / 0.852)); }
+	.microRow { grid-template-columns: 1fr; align-content: start; gap: 18px; padding-top: 12px; }
+	.trust { display: none; }
+	.actions { justify-content: center; padding-left: 56px; }
+	.cta { font-size: 0.875rem; padding: 16px 24px; }
+	@supports (width: 1cqw) { .canvas { --hero-w: min(88cqw, calc(var(--stage-h) / 0.852)); } }
+}

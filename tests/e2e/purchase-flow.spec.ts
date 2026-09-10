@@ -42,9 +42,14 @@ async function pixelEvents(page: Page) {
 test.describe('purchase flow', () => {
 	// A whole customer journey in one test: several page loads, a server reprice per cart change
 	// and the third-party scripts the CI runner cannot reach. Twice the default budget.
-	test.describe.configure({timeout: 90_000});
-	test.beforeEach(async () => {
+	// These journeys reset and inspect one shared stub order store. Run this group
+	// sequentially so another test cannot reset or add orders during an assertion.
+	test.describe.configure({mode: 'default', timeout: 90_000});
+	test.beforeEach(async ({page}) => {
 		await fetch(`${STUB}/__stub/reset`, {method: 'POST'});
+		// In CI, third-party tracking scripts cannot be reached and event buffers remain intact.
+		// Replicate that isolation in local runs so third-party SDKs do not execute and drain the test queues.
+		await page.route(/(connect\.facebook\.net|analytics\.tiktok\.com|googletagmanager\.com|static\.klaviyo\.com)/, route => route.abort());
 	});
 
 	test('a three-pack bought from an ad is one order at the quoted price with its attribution', async ({page}) => {

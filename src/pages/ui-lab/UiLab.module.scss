@@ -17,6 +17,8 @@
 
 .labNavHeader {
 	display: flex;
+	flex-wrap: wrap;
+	gap: var(--nn-space-3);
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: var(--nn-space-3);
@@ -96,6 +98,11 @@
 	max-width: var(--nn-content-width-wide);
 	margin: 0 auto;
 	padding: var(--nn-space-8) var(--nn-gutter-desktop) var(--nn-space-16);
+}
+
+.labContent.orbitContent {
+	max-width: none;
+	padding: 0;
 }
 
 .tabSection {

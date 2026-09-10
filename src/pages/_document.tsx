@@ -1,6 +1,6 @@
 import NextDocument, {Head, Html, Main, NextScript} from 'next/document';
 
-import {APP_DESCRIPTION, APP_NAME, APP_URL} from '@/lib/constants';
+import {APP_NAME} from '@/lib/constants';
 
 class Document extends NextDocument {
 	override render() {
@@ -26,17 +26,9 @@ class Document extends NextDocument {
 					    wanted; the theme-color and apple-mobile-web-app tags above already
 					    cover the mobile browser chrome. */}
 
-					{/* OG + description su per-page (config-driven) u _app/[slug] — ovde ih
-					    nema da se ne dupliraju (next/head ne može da pregazi _document tagove) */}
-
-					{/* Twitter */}
-					<meta name="twitter:card" content="summary_large_image" />
-					<meta property="twitter:domain" content={APP_URL} />
-					<meta property="twitter:url" content={APP_URL} />
-					<meta name="twitter:creator" content={`@${APP_NAME}`} />
-					<meta name="twitter:title" content={APP_NAME} />
-					<meta name="twitter:description" content={APP_DESCRIPTION} />
-					{/* <meta name="twitter:image" content={`${APP_URL}/api/og`} /> */}
+					{/* OG + Twitter + description su per-page (config-driven) u _app/[slug]
+					    — ovde ih nema da se ne dupliraju (next/head ne može da pregazi
+					    _document tagove). */}
 					{/* Tracking (FB/TT/GA4) is injected per-LP from config in _app.tsx */}
 					{/* Shop fontovi (Archivo/Inter) su premešteni u ShopFonts (samo shop
 					    rute) — LP koristi Work Sans kroz next/font, bez blokirajućeg CSS-a */}

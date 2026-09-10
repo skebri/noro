@@ -40,6 +40,37 @@ the build, and never put a credential behind that prefix.
 | `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_SECRET` | Phase 8 automations. Existing n8n workflows are fed by the CRM. |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | **EU market** card payments (Phase 6). RS launches cash-on-delivery; Stripe does not onboard RS merchants. |
 
+### Server — CorvusPay card payments (EU test configuration; not on the RS purchase path)
+
+The card-payment boundary (`/api/v1/payments/*`, `src/modules/payments`,
+`src/server/integrations/corvus`) is configured entirely from these variables and reads them
+only through `src/server/env.ts` → `src/server/integrations/corvus/config.ts`. It needs
+`DATABASE_URL` (the `payment_*` tables, migration `0004_corvus_payments`) and
+`INTERNAL_API_SECRET` (the reconciliation endpoint). Every variable is server-only; **none may
+gain a `NEXT_PUBLIC_` twin** — the CI boundary test fails if one appears.
+
+| Variable | What it is | Notes |
+| --- | --- | --- |
+| `CORVUSPAY_ENV` | `test` (default) or `production` | `production` refuses the test hosts and requires both URLs below to be set explicitly. |
+| `CORVUSPAY_API_VERSION` | Hosted-form / API version | Defaults to `1.6`. |
+| `CORVUSPAY_CHECKOUT_URL` | Hosted checkout URL | Defaults to the documented test host in `test`. Production host: **not stated in the manual**, issued with the production store. |
+| `CORVUSPAY_API_BASE_URL` | Management API base, no trailing slash | Defaults to the documented test host in `test`. |
+| `CORVUSPAY_RETURN_BASE_URL` | Origin this deployment receives `success_url` / `cancel_url` on | **Required** whenever an account is enabled. `https`, no trailing slash; `http` only for `localhost`. Per-request return URLs are built from it and override the portal values. |
+| `CORVUSPAY_RESULT_PATH` | Same-origin path the return routes redirect the browser to | Defaults to `/checkouts/payment-result`; receives `?attempt=<id>` only. |
+| `CORVUSPAY_EU_ENABLED`, `CORVUSPAY_EU_STORE_ID`, `CORVUSPAY_EU_SECRET_KEY` | The EU / EUR store (Croatian entity) | All three must be present for the account to exist; a flag without credentials is refused, never rerouted. The existing test point of sale is this account for development. |
+| `CORVUSPAY_RS_ENABLED`, `CORVUSPAY_RS_STORE_ID`, `CORVUSPAY_RS_SECRET_KEY` | The RS / RSD store | **Not issued.** Additionally disabled in code (`src/modules/payments/merchant-accounts.ts`) until CorvusPay confirms the merchant structure; the flag alone enables nothing. |
+| `CORVUSPAY_CLIENT_CERT_PEM`, `CORVUSPAY_CLIENT_KEY_PEM`, `CORVUSPAY_CLIENT_KEY_PASSPHRASE` | Client certificate for the management API (`/status`, `/complete`, `/refund`, …) | **Not issued** — CSR to CorvusPay support from the official business address. Until set, `/status` confirmation is blocked and verified returns wait in `pending_confirmation` for reconciliation. |
+| `CORVUSPAY_REQUIRE_COMPLETE` | `true` = preauthorization, `false` = sale (default) | Preauthorizations must be completed with `/complete` inside the acquirer's window. |
+| `CORVUSPAY_BEST_BEFORE_SECONDS` | Hosted-form lifetime | Default and maximum `900` (manual). |
+| `CORVUSPAY_SUBSCRIPTIONS_ENABLED` | Allows `payment_type: subscription` checkouts | Initial payment only; `/next_sub_payment` is not implemented pending CorvusPay's hash confirmation. Requires `PAYMENTS_ENCRYPTION_KEY`. |
+| `CORVUSPAY_RECONCILE_MAX_ATTEMPTS`, `CORVUSPAY_RECONCILE_INTERVAL_SECONDS`, `CORVUSPAY_PENDING_TIMEOUT_SECONDS` | Reconciliation bounds | Defaults `12`, `300`, `86400`. CorvusPay publishes no rate limit; these are Noro's. |
+| `PAYMENTS_ENCRYPTION_KEY` | 32-byte key (base64 or hex) encrypting the subscription `account_id` at rest | Independent of every other secret. `openssl rand -base64 32`. |
+
+Scheduler: `POST` or `GET /api/internal/payments/reconcile` with `INTERNAL_API_SECRET`
+(`Authorization: Bearer …` or `x-internal-secret`) every `CORVUSPAY_RECONCILE_INTERVAL_SECONDS`;
+`?requeue=1` re-schedules attempts parked as `reconciliation_exhausted` (the operator action
+once the certificate arrives). Safe to run concurrently.
+
 ### Browser (`NEXT_PUBLIC_*`, public by design)
 
 | Variable | RS production | Notes |
@@ -53,6 +84,7 @@ the build, and never put a credential behind that prefix.
 | Variable | Why |
 | --- | --- |
 | `NEXT_PUBLIC_CRM_API_URL` | Removed. Delete it from every hosting environment if it is still defined there; nothing reads it, and its presence in a project's settings invites someone to use it. |
+| `NEXT_PUBLIC_CORVUSPAY_*`, `NEXT_PUBLIC_PAYMENTS_*` | The store secret key signs every form and verifies every return; the client certificate authenticates the management API. Neither has any business in a browser bundle, and the boundary test refuses any source file naming such a variable. |
 
 ### Not environment variables
 

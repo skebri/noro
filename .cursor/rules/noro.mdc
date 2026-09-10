@@ -1,0 +1,25 @@
+---
+description: Noro storefront non-negotiables. CLAUDE.md is the source of truth.
+alwaysApply: true
+---
+
+# Noro — follow `CLAUDE.md`
+
+The project rules live in [`CLAUDE.md`](../../CLAUDE.md). Read that file.
+Do not invent a second copy of the architecture here.
+
+Non-negotiables (also enforced in `CLAUDE.md` and
+`tests/crm-compatibility-boundary.test.ts`):
+
+- **Secrets.** Never open `.env`, `.env.local`, or certificate /
+  `.pem` / `.p12` / `.pfx` / `.key` files. Never paste a secret into
+  chat, a commit, a test or a doc. Names only (`.env.example`).
+- **Server-only CRM.** The browser never receives a CRM URL or
+  credential. Traffic goes `/api/v1/shop/*` →
+  `src/server/integrations/crm`. `NEXT_PUBLIC_CRM_API_URL` must not return.
+- **No money fields from the client.** Shop request bodies are zod
+  `.strict()` with identity and quantity only. Writes need
+  `Idempotency-Key`. Totals are server-authoritative.
+- **Gate.** Before claiming done: `npm run typecheck`, `npm run lint`
+  (cap 137 — never raise it), `npm run test:run`, `npm run build`,
+  `npm run test:e2e` against the stub CRM. Quote command output.

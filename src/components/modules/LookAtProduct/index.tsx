@@ -15,7 +15,7 @@ type Props = {
 // BUILD 2 (stavka 5): r=11.5 + overflow visible — pun krug r=12 je subpixel
 // zaokruživanje seklo uz ivicu viewBox-a (isti fix kao hero Check)
 const BlockCheck = () => (
-	<svg style={{overflow: 'visible'}} width="19" height="19" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+	<svg style={{overflow: 'visible'}} width="19" height="19" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 		<circle cx="12" cy="12" r="11.5" fill="#00629A" />
 		<path d="M7 12.4l3.2 3.2L17 8.9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
 	</svg>
@@ -52,16 +52,18 @@ const BlockText = ({text}: {text: string}) => {
 
 // Ikonice "Moć disanja" sekcije (mesec, munja, meta, puls)
 const POWER_ICONS = [
-	<svg key="i0" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>,
-	<svg key="i1" viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" /></svg>,
-	<svg key="i2" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" strokeWidth="2"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="#fff" /></svg>,
-	<svg key="i3" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2" /></svg>,
+	<svg key="i0" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>,
+	<svg key="i1" viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" /></svg>,
+	<svg key="i2" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="#fff" /></svg>,
+	<svg key="i3" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 8L9 4l-3 8H2" /></svg>,
 ];
+
+type LookStep = {title: string; desc: string; image?: string};
 
 export default function LookAtProduct({executeScroll}: Props) {
 	const c = useConfig();
 	const {LOOK_IMAGE_1, LOOK_IMAGE_2, LOOK_IMAGE_3} = c;
-	const steps = Array.isArray(c.LOOK_STEPS) ? c.LOOK_STEPS : [];
+	const steps: LookStep[] = Array.isArray(c.LOOK_STEPS) ? c.LOOK_STEPS : [];
 	const stepStats: {v: string; l: string}[] = Array.isArray(c.LOOK_STEPS_STATS) ? c.LOOK_STEPS_STATS : [];
 	// Prva reč naslova u zlatnoj (kao Grüns akcenat)
 	const headWords = String(c.LOOK_HEADLINE || '').trim().split(/\s+/);
@@ -107,7 +109,7 @@ export default function LookAtProduct({executeScroll}: Props) {
 						))}
 					</div>
 					<div className={classes.powerImg}>
-						<Image src={c.POWER_IMAGE || '/images/moc-disanja.jpg'} alt="Noro Trakice za Nos" width={460} height={469} />
+						<Image src={c.POWER_IMAGE || '/images/moc-disanja.jpg'} alt="Noro Trakice za Nos" width={460} height={469} sizes="(max-width: 900px) 290px, 430px" />
 					</div>
 					<div className={classes.powerCol}>
 						{powerItems.slice(2, 4).map((it, i) => (
@@ -133,12 +135,12 @@ export default function LookAtProduct({executeScroll}: Props) {
 						{/* BUILD runda: PROBLEMI/REŠENJE kartica vraćena kao vizual B1 bloka
 						    (brojke i dalje postoje u LOOK_STEPS_STATS na dnu koraka) */}
 						<div className={classes.blockImgCard}>
-							<Image src={LOOK_IMAGE_1} alt="Problemi koje Noro trakice rešavaju" width={500} height={500} />
+							<Image src={LOOK_IMAGE_1} alt={c.LOOK_B1_TITLE || 'Problemi koje Noro trakice rešavaju'} width={500} height={500} sizes="(max-width: 900px) 100vw, 500px" />
 						</div>
 					</div>
 					<div className={classes.look__section}>
 						<div className={classes.blockImgCard}>
-							<Image src={LOOK_IMAGE_2} alt="Prednost2" width={500} height={500} />
+							<Image src={LOOK_IMAGE_2} alt={c.LOOK_B2_TITLE || 'Prednost Noro trakica'} width={500} height={500} sizes="(max-width: 900px) 100vw, 500px" />
 						</div>
 						<div className={classes.look__item}>
 							<h3>{c.LOOK_B2_TITLE}</h3>
@@ -153,7 +155,7 @@ export default function LookAtProduct({executeScroll}: Props) {
 							<Button onClick={executeScroll}>{c.LOOK_B3_BUTTON}</Button>
 						</div>
 						<div className={classes.blockImgCard}>
-							<Image src={LOOK_IMAGE_3} alt="Prednost3" width={500} height={500} />
+							<Image src={LOOK_IMAGE_3} alt={c.LOOK_B3_TITLE || 'Noro trakice u upotrebi'} width={500} height={500} sizes="(max-width: 900px) 100vw, 500px" />
 						</div>
 					</div>
 				</div>
@@ -167,10 +169,10 @@ export default function LookAtProduct({executeScroll}: Props) {
 				<h2 className={classes.stepsTitle}>{c.LOOK_SLIDER_TITLE}</h2>
 				{c.LOOK_STEPS_SUB ? <p className={classes.stepsSub}>{c.LOOK_STEPS_SUB}</p> : null}
 				<div className={classes.stepsGrid}>
-					{steps.map((s: any, i: number) => (
+					{steps.map((s, i) => (
 						<div key={i} className={classes.stepCard}>
 							<span className={classes.stepImgWrap}>
-								<Image src={s.image || `/images/kako-${(i % 3) + 1}.jpg`} alt="" width={132} height={132} />
+								<Image src={s.image || `/images/kako-${(i % 3) + 1}.jpg`} alt={s.title || ''} width={132} height={132} />
 								<span className={classes.stepNum}>{i + 1}</span>
 							</span>
 							<h3>{s.title}</h3>

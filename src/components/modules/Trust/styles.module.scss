@@ -43,6 +43,7 @@ $navy: #0d2956;
 
 	strong {
 		font-weight: 800;
+		font-variant-numeric: tabular-nums;
 	}
 }
 
@@ -79,7 +80,13 @@ $navy: #0d2956;
 	font-weight: 700;
 	font-family: inherit;
 	cursor: pointer;
+	touch-action: manipulation;
 	transition: 0.2s background-color, 0.2s color, 0.2s border-color;
+
+	&:focus-visible {
+		outline: 2px solid $navy;
+		outline-offset: 2px;
+	}
 
 	// Neaktivna pilula na hover: svetlo ljubičasti tint, tekst ostaje navy
 	&:hover {
@@ -205,6 +212,11 @@ $navy: #0d2956;
 	border: 0;
 	background: none;
 	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid #ffffff;
+		outline-offset: -4px;
+	}
 
 	img {
 		position: absolute;

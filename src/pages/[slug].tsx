@@ -61,7 +61,10 @@ const SlugPage: NextPageWithLayout<SeoProps> = ({canonical, ogImage}: SeoProps) 
 				<link rel="canonical" href={canonical} key="canonical" />
 				<meta property="og:url" content={canonical} key="og:url" />
 				<meta property="og:type" content="website" key="og:type" />
+				<meta property="og:site_name" content="Noro Srbija" key="og:site_name" />
+				<meta property="og:locale" content="sr_RS" key="og:locale" />
 				<meta property="og:image" content={ogImage} key="og:image" />
+				<meta name="twitter:image" content={ogImage} key="twitter:image" />
 				{/* serializeJsonLd, not JSON.stringify: both payloads are built from
 				    CRM-editable fields, and JSON.stringify leaves `</script>` intact. */}
 				<script type="application/ld+json" dangerouslySetInnerHTML={{__html: serializeJsonLd(productLd)}} key="ld-product" />

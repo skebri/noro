@@ -32,7 +32,7 @@ export default function IgFeed({shop = false, imgs, live = false}: {shop?: boole
 				<div className="ig-track">
 					{loop.map((img, i) => (
 						<a className="ig-card" key={i} href="https://www.instagram.com/noro.rs" target="_blank" rel="noreferrer" tabIndex={i < images.length ? 0 : -1}>
-							<img src={img} alt="@noro.rs" loading="lazy" />
+							<img src={img} alt={i < images.length ? '@noro.rs' : ''} width={285} height={404} loading="lazy" decoding="async" />
 						</a>
 					))}
 				</div>
@@ -45,6 +45,7 @@ export default function IgFeed({shop = false, imgs, live = false}: {shop?: boole
 				.ig-card{flex:0 0 auto;width:285px;aspect-ratio:285/404;border-radius:16px;overflow:hidden;background:#f4f4f4;margin-right:15px}
 				.ig-card :global(img){width:100%;height:100%;object-fit:cover;display:block}
 				@keyframes ig-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+				@media(prefers-reduced-motion:reduce){.ig-track{animation:none}}
 				.ig-shop{padding:48px 0 52px}
 				.ig-shop .ig-h{font-size:39px;font-weight:700;color:#161616}
 				.ig-shop .ig-card{margin-right:20px}

@@ -7,7 +7,8 @@ import {createContext, useContext, useState, type ReactNode} from 'react';
 export const OFFER_ANCHOR_ID = 'izaberi-ponudu';
 
 export function scrollToOffer() {
-	document.getElementById(OFFER_ANCHOR_ID)?.scrollIntoView({behavior: 'smooth', block: 'start'});
+	const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	document.getElementById(OFFER_ANCHOR_ID)?.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
 }
 
 // Podrazumevani tier INDEX (0-based) iz configa: FORM_DEFAULT_TIER je 1-based

@@ -33,6 +33,7 @@ export default tseslint.config(
 			'build/**',
 			'public/**',
 			'_source/**',
+			'.tools/**',
 			'next-env.d.ts',
 			'.eslint-report.json',
 		],

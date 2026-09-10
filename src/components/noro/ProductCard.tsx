@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {useState} from 'react';
 import {useCart} from '@/lib/cart';
+import {productHref} from '@/lib/productHref';
 import {trackAddedToCart} from '@/lib/shopTrack';
 import {formatAmount as money} from '@/modules/pricing';
 
@@ -64,7 +65,7 @@ export default function ProductCard({
 
 	const proposition = p.proposition || DEFAULT_PROPOSITIONS[p.handle] || '';
 	const badge = p.badge || (!isSoldOut ? DEFAULT_BADGES[p.handle] : null);
-	const href = `/collections/shop/products/${p.handle}`;
+	const href = productHref(p.handle);
 
 	const handleAddToCart = (e: React.MouseEvent) => {
 		e.preventDefault();

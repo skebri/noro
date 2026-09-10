@@ -18,7 +18,7 @@ export const AccordionTrigger = React.forwardRef<
 			ref={forwardedRef}
 		>
 			{children}
-			<ChevronDownIcon aria-hidden className={classes.AccordionChevron} />
+			<ChevronDownIcon aria-hidden="true" className={classes.AccordionChevron} />
 		</Accordion.Trigger>
 	</Accordion.Header>
 ));

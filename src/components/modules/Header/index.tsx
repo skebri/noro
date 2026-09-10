@@ -5,10 +5,10 @@ import classes from './styles.module.scss';
 
 export default function Header() {
 	return (
-		<section className={classes.header}>
-			<Link href="/">
-				<Image src="/images/noro-logo-linear.svg" alt="Proizvod" width={200} height={35} />
+		<header className={classes.header}>
+			<Link href="/" className={classes.logoLink}>
+				<Image src="/images/noro-logo-linear.svg" alt="Noro" width={200} height={35} priority />
 			</Link>
-		</section>
+		</header>
 	);
 }

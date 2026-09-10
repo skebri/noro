@@ -7,7 +7,7 @@
 	height: auto;
 	z-index: 9999;
 	transition: transform 0.2s ease-out;
-	padding: 0;
+	padding: 0 0 env(safe-area-inset-bottom);
 	background: rgba(255, 255, 255, 0.95);
 	backdrop-filter: blur(10px);
 	border-top: 1px solid rgba(0, 98, 154, 0.1);
@@ -39,6 +39,7 @@
 			line-height: 1.1;
 			color: #0d2956;
 			white-space: nowrap;
+			font-variant-numeric: tabular-nums;
 		}
 
 		@media (max-width: 374px) {
@@ -138,14 +139,10 @@
 // Respecting motion preferences
 @media (prefers-reduced-motion: reduce) {
 	.floatingButton {
-		transition: transform 0.2s ease-out;
+		transition: none;
 
-		&.visible {
-			transform: none;
-		}
-
-		&.hidden {
-			transform: none;
+		.button::after {
+			animation: none;
 		}
 	}
 }

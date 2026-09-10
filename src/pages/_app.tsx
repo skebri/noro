@@ -29,6 +29,9 @@ function MyApp({Component, pageProps}: AppPropsWithLayout) {
 				<meta name="description" content={seoDesc} key="description" />
 				<meta property="og:title" content={config.HERO_TITLE || APP_NAME} key="og:title" />
 				<meta property="og:description" content={seoDesc} key="og:description" />
+				<meta name="twitter:card" content="summary_large_image" key="twitter:card" />
+				<meta name="twitter:title" content={seoTitle} key="twitter:title" />
+				<meta name="twitter:description" content={seoDesc} key="twitter:description" />
 			</Head>
 
 			{/* Landing pages carry their own pixel ids in the CRM bundle; shop routes render

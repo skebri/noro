@@ -21,7 +21,7 @@ const TIER_BADGES = ['ZA PROBU', 'NAJPOPULARNIJE', 'NAJVEĆA UŠTEDA'];
 
 // SVG gift ikonica za poklone na tieru 3 (bez emojija)
 const GiftIcon = () => (
-	<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7f3f98" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+	<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7f3f98" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
 		<rect x="3" y="8" width="18" height="4" rx="1" />
 		<path d="M12 8v13" />
 		<path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />

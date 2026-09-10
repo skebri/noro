@@ -221,7 +221,10 @@ export default function Form({id}: Props) {
 		if (!first) return;
 		const el = document.getElementById(first);
 		if (el) {
-			el.scrollIntoView({behavior: 'smooth', block: 'center'});
+			el.scrollIntoView({
+				behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+				block: 'center',
+			});
 			try {
 				(el as HTMLInputElement).focus({preventScroll: true});
 			} catch {}
@@ -339,6 +342,11 @@ export default function Form({id}: Props) {
 		}
 	}, [priceValue, upSellValue, couponApplied, couponType, couponPercentage]);
 
+	const selectedIndex = Number(priceValue || String(DEFAULT_TIER_INDEX));
+	const selectedKey = PRICES[selectedIndex] || PRICES[0]!;
+	const shipping = PRICE_CONFIG[selectedKey]?.shipping || 0;
+	const orderTotal = Number(displayPrice) - (couponApplied ? couponDiscount : 0) + shipping;
+
 	return (
 		<section className={classes.form} data-form-section>
 			<div className={classes.infoChips}>
@@ -386,7 +394,8 @@ export default function Form({id}: Props) {
 
 						<TextInput<FormData>
 							isFullWidth
-							placeholder="Ime i Prezime"
+							label="Ime i prezime"
+							placeholder="npr. Ana Marić…"
 							name="fullName"
 							type="text"
 							autoComplete="name"
@@ -395,7 +404,8 @@ export default function Form({id}: Props) {
 						/>
 						<TextInput<FormData>
 							isFullWidth
-							placeholder="Broj Telefona"
+							label="Broj telefona"
+							placeholder="npr. 060 123 4567…"
 							name="phoneNumber"
 							type="tel"
 							inputMode="tel"
@@ -405,7 +415,8 @@ export default function Form({id}: Props) {
 						/>
 						<TextInput<FormData>
 							isFullWidth
-							placeholder="Adresa, ulica i broj"
+							label="Adresa"
+							placeholder="npr. Kneza Miloša 12…"
 							name="address"
 							type="text"
 							autoComplete="street-address"
@@ -414,26 +425,33 @@ export default function Form({id}: Props) {
 						/>
 						<TextInput<FormData>
 							isFullWidth
-							placeholder="Mesto, grad, selo"
+							label="Grad"
+							placeholder="npr. Beograd…"
 							name="city"
 							type="text"
+							autoComplete="address-level2"
 							errorMessage={errors.city?.message}
 							register={register}
 						/>
 						<TextInput<FormData>
 							isFullWidth
-							placeholder="Poštanski broj"
+							label="Poštanski broj"
+							placeholder="npr. 11000…"
 							name="zipCode"
 							type="text"
 							inputMode="numeric"
+							autoComplete="postal-code"
 							errorMessage={errors.zipCode?.message}
 							register={register}
 						/>
 						<TextInput<FormData>
 							isFullWidth
-							placeholder="Email Adresa (opciono)"
+							label="Email (opciono)"
+							placeholder="npr. ana@email.com…"
 							name="email"
 							type="email"
+							autoComplete="email"
+							spellCheck={false}
 							errorMessage={errors.email?.message}
 							register={register}
 						/>
@@ -465,15 +483,22 @@ export default function Form({id}: Props) {
 										Imaš promo kod?
 									</button>
 								)}
-								{!couponApplied && showCoupon && (
+								{!couponApplied && showCoupon ? (
 									<>
+										<label htmlFor="couponCode" className={classes.couponLabel}>Promo kod</label>
 										<div className={classes.couponInput}>
 											<input
+												id="couponCode"
+												name="couponCode"
 												type="text"
-												placeholder="Promo kod (opciono)"
+												autoComplete="off"
+												spellCheck={false}
+												placeholder="npr. NORO10…"
 												value={couponInput}
 												onChange={(e) => setCouponInput(e.target.value)}
 												className={classes.couponField}
+												aria-invalid={couponError ? true : undefined}
+												aria-describedby={couponError ? 'coupon-error' : undefined}
 											/>
 											<button
 												type="button"
@@ -483,9 +508,9 @@ export default function Form({id}: Props) {
 												Primeni
 											</button>
 										</div>
-										{couponError && <p className={classes.couponError}>{couponError}</p>}
+										{couponError ? <p id="coupon-error" className={classes.couponError} aria-live="polite">{couponError}</p> : null}
 									</>
-								)}
+								) : null}
 								{couponApplied && (
 									<div className={classes.couponApplied}>
 										<div className={classes.couponMessage}>
@@ -525,22 +550,14 @@ export default function Form({id}: Props) {
 						{/* Total: JEDAN red sa dostavom + mikrored o dostavi (bez duplog
 						    totala). „uključen PDV" IZBAČEN (MIKRO runda, dopuna) —
 						    mikrored uvek ima sadržaj (dostava/besplatna dostava). */}
-						{(() => {
-							const selectedIndex = Number(priceValue || String(DEFAULT_TIER_INDEX));
-							const selectedKey = PRICES[selectedIndex] || PRICES[0]!;
-							const shipping = PRICE_CONFIG[selectedKey]?.shipping || 0;
-							const total = Number(displayPrice) - (couponApplied ? couponDiscount : 0) + shipping;
-							return (
-								<div className={classes.totalZone}>
-									<p className={classes.totalRow}>
-										Ukupno sa dostavom: <strong>{formatMoney(total, CURRENCY)}</strong>
-									</p>
-									<p className={classes.totalMicro}>
-										{shipping > 0 ? `dostava ${formatMoney(shipping, CURRENCY)}` : 'besplatna dostava'}
-									</p>
-								</div>
-							);
-						})()}
+						<div className={classes.totalZone}>
+							<p className={classes.totalRow}>
+								Ukupno sa dostavom: <strong>{formatMoney(orderTotal, CURRENCY)}</strong>
+							</p>
+							<p className={classes.totalMicro}>
+								{shipping > 0 ? `dostava ${formatMoney(shipping, CURRENCY)}` : 'besplatna dostava'}
+							</p>
+						</div>
 
 						{/* Redosled (BUILD 2): total → dugme → COD bedževi. Refund red i
 						    COD mikrocopy IZBAČENI (BUILD 2, stavka 4) — bedževi
@@ -550,7 +567,7 @@ export default function Form({id}: Props) {
 						{/* Wrapper nosi data-submit-btn: sticky bar se sakriva tek kad je
 						    SAMO ovo dugme u viewportu (IntersectionObserver) */}
 						<div className={classes.submitWrap} data-submit-btn>
-							{submitError && <p className={classes.couponError} role="alert">{submitError}</p>}
+							{submitError ? <p className={classes.couponError} role="alert">{submitError}</p> : null}
 							<Button isFullWidth isLoading={loading}>
 								{loading ? 'Obrađujemo porudžbinu, sačekaj…' : 'ZAVRŠI PORUDŽBINU'}
 							</Button>

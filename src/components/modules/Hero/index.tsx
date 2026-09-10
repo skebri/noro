@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import {useRef, useState} from 'react';
 
 import {Button} from '@/components/elements/Button';
 import {useConfig} from '@/lib/config';
@@ -11,13 +12,13 @@ type Props = {
 };
 
 const Star = () => (
-	<svg width="18" height="18" viewBox="0 0 24 24" fill="#FFB300" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+	<svg width="18" height="18" viewBox="0 0 24 24" fill="#FFB300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 		<path d="M12 2l2.95 6.36 6.96.83-5.14 4.77 1.36 6.88L12 17.4l-6.13 3.44 1.36-6.88L2.09 9.19l6.96-.83L12 2z" />
 	</svg>
 );
 
 const MiniStar = () => (
-	<svg width="11" height="11" viewBox="0 0 24 24" fill="#b183cf" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+	<svg width="11" height="11" viewBox="0 0 24 24" fill="#b183cf" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 		<path d="M12 2l2.95 6.36 6.96.83-5.14 4.77 1.36 6.88L12 17.4l-6.13 3.44 1.36-6.88L2.09 9.19l6.96-.83L12 2z" />
 	</svg>
 );
@@ -26,7 +27,7 @@ const MiniStar = () => (
 // krug pun r=12 je dodirivao ivicu viewBox-a pa ga je subpixel zaokruživanje
 // seklo (spljoštena leva ivica na frakcionim pozicijama layouta)
 const Check = () => (
-	<svg className={classes.checkIcon} style={{overflow: 'visible'}} width="21" height="21" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+	<svg className={classes.checkIcon} style={{overflow: 'visible'}} width="21" height="21" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 		<circle cx="12" cy="12" r="11.5" fill="#00629A" />
 		<path d="M7 12.4l3.2 3.2L17 8.9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
 	</svg>
@@ -35,7 +36,7 @@ const Check = () => (
 // Garancija ikonica (Grüns stil): ljubičast krug sa belom kvačicom, 21px
 // (veća od starog 16px shield-a)
 const GuaranteeCheck = () => (
-	<svg style={{overflow: 'visible'}} width="21" height="21" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+	<svg style={{overflow: 'visible'}} width="21" height="21" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 		<circle cx="12" cy="12" r="11.5" fill="#7f3f98" />
 		<path d="M7 12.4l3.2 3.2L17 8.9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
 	</svg>
@@ -43,7 +44,7 @@ const GuaranteeCheck = () => (
 
 // Bogatija ilustracija poklona (3 kutije sa mašnama, à la Grüns)
 const Gifts = () => (
-	<svg width="52" height="26" viewBox="0 0 60 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+	<svg width="52" height="26" viewBox="0 0 60 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 		<rect x="3" y="14" width="14" height="13" rx="1.6" fill="#b183cf" />
 		<rect x="2.4" y="10.6" width="15.2" height="4.4" rx="1.3" fill="#ffffff" />
 		<rect x="8.9" y="10.6" width="2.2" height="16.4" fill="#5f2d75" />
@@ -109,12 +110,26 @@ export default function Hero({executeScroll}: Props) {
 		? `Od ${formatMoney(Number(t1Key), CURRENCY)} · ${formatMoney(perNight1, CURRENCY)} po noći${t2Cfg && !t2Cfg.shipping ? ' · besplatna dostava na 2+ pakovanja' : ''}`
 		: '';
 
+	const videoRef = useRef<HTMLVideoElement>(null);
+	const [videoPaused, setVideoPaused] = useState(false);
+	const toggleHeroVideo = () => {
+		const el = videoRef.current;
+		if (!el) return;
+		if (el.paused) {
+			void el.play();
+			setVideoPaused(false);
+			return;
+		}
+		el.pause();
+		setVideoPaused(true);
+	};
+
 	return (
 		<section className={classes.hero} data-hero>
 			<div className={classes.wrapper}>
 				<div className={classes.content}>
 					{/* Grüns-stil rating blok: avatari + zvezdice + ocena, ispod brojke */}
-					<div className={classes.rating}>
+					<div className={classes.rating} aria-label="Ocena 4,97 od 5">
 						<div className={classes.ratingTop}>
 							<span className={classes.avatars} aria-hidden="true">
 								{AVATARS.map(src => (
@@ -190,7 +205,7 @@ export default function Hero({executeScroll}: Props) {
 						// fallback), isti cover krop kao video kadar
 						<div className={classes.videoCard}>
 							<video
-								src={HERO_VIDEO}
+								ref={videoRef}
 								poster={HERO_IMAGE}
 								width={540}
 								height={378}
@@ -198,9 +213,28 @@ export default function Hero({executeScroll}: Props) {
 								muted
 								loop
 								playsInline
-								preload="auto"
+								preload="metadata"
 								aria-label="Noro Trakice za Nos"
-							/>
+							>
+								<source src={HERO_VIDEO} type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+							</video>
+							<button
+								type="button"
+								className={classes.videoToggle}
+								onClick={toggleHeroVideo}
+								aria-label={videoPaused ? 'Pusti video' : 'Pauziraj video'}
+							>
+								{videoPaused ? (
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+										<path d="M8 5.5v13l11-6.5-11-6.5z" />
+									</svg>
+								) : (
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+										<rect x="6" y="5" width="4" height="14" rx="1" />
+										<rect x="14" y="5" width="4" height="14" rx="1" />
+									</svg>
+								)}
+							</button>
 						</div>
 					) : (
 						<Image
@@ -209,6 +243,7 @@ export default function Hero({executeScroll}: Props) {
 							width={430}
 							height={430}
 							priority
+							sizes="(max-width: 900px) 400px, 600px"
 						/>
 					)}
 					{badge.length > 0 && (
