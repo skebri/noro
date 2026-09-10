@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import {useState} from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -5,6 +6,7 @@ import styles from './UiLab.module.scss';
 import ProductCard, {ProductCardData} from '@/components/noro/ProductCard';
 import {Button} from '@/components/elements/Button';
 import ShopFonts from '@/components/shop/ShopFonts';
+import HeroOrbitLab from '@/components/noro/HeroOrbitLab';
 
 // REAL Noro products with actual staged assets from public/images/shop/home/
 const REAL_NORO_PRODUCTS: ProductCardData[] = [
@@ -87,7 +89,7 @@ const REAL_NORO_PRODUCTS: ProductCardData[] = [
 ];
 
 export default function UiLab() {
-	const [activeTab, setActiveTab] = useState<'foundations' | 'commerce' | 'products' | 'routines' | 'content'>('products');
+	const [activeTab, setActiveTab] = useState<'orbit' | 'foundations' | 'commerce' | 'products' | 'routines' | 'content'>('orbit');
 
 	return (
 		<>
@@ -114,6 +116,7 @@ export default function UiLab() {
 
 					<nav className={styles.labTabs}>
 						{[
+							{id: 'orbit', label: 'HERO ORBIT'},
 							{id: 'products', label: '01. PRODUCT CARDS & VARIANTS'},
 							{id: 'foundations', label: '02. TOKENS & TYPOGRAPHY'},
 							{id: 'commerce', label: '03. PRIMITIVES & BUTTONS'},
@@ -131,7 +134,8 @@ export default function UiLab() {
 				</header>
 
 				{/* Content Area */}
-				<main className={styles.labContent}>
+				<main className={`${styles.labContent} ${activeTab === 'orbit' ? styles.orbitContent : ''}`}>
+					{activeTab === 'orbit' && <HeroOrbitLab />}
 					{activeTab === 'products' && <ProductsTab />}
 					{activeTab === 'foundations' && <FoundationsTab />}
 					{activeTab === 'commerce' && <CommerceTab />}
@@ -342,14 +346,14 @@ function RoutinesTab() {
 					</p>
 					<div className={styles.routineProducts}>
 						<div className={styles.routineMiniCard}>
-							<img src="/images/shop/home/noro-trakice-product-image.jpg" alt="" />
+							<Image src="/images/shop/home/noro-trakice-product-image.jpg" alt="" width={60} height={60} />
 							<div>
 								<strong>Trakice za Nos</strong>
 								<span>1.990 RSD</span>
 							</div>
 						</div>
 						<div className={styles.routineMiniCard}>
-							<img src="/images/shop/home/noro-mouth-tape-product-image.jpg" alt="" />
+							<Image src="/images/shop/home/noro-mouth-tape-product-image.jpg" alt="" width={60} height={60} />
 							<div>
 								<strong>Mouth Tape</strong>
 								<span>1.990 RSD</span>
